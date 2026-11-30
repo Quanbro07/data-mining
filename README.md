@@ -1,6 +1,6 @@
 # Đồ án Tiền xử lý Dữ liệu (Data Preprocessing) — Phần (a): Chuỗi thời gian
 
-> **Môn học:** Khai phá dữ liệu (Data Mining) — Bộ môn Khoa học Máy tính, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
+> **Môn học:** Khai phá dữ liệu (Data Mining) — Bộ môn Khoa học Máy tính, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM
 > **Phạm vi:** Phân tích thống kê khám phá (EDA), kiểm định giả thuyết thống kê, thiết kế pipeline tiền xử lý có kiểm soát, trích xuất đặc trưng, phát hiện dị thường (gồm Autoencoder 1D) và đánh giá định lượng trên mô hình dự báo (kèm kiểm chứng Data Leakage) đối với **Dữ liệu Chuỗi thời gian (Time Series)**.
 
 ---
@@ -20,15 +20,14 @@ Tiền xử lý dữ liệu chuỗi thời gian tài chính đòi hỏi lập lu
 
 ## 2. Thông tin Sinh viên
 
-| Thông tin | Chi tiết |
-| :--- | :--- |
-| **Họ và tên** | `Trần Ngọc Quân` |
-| **MSSV** | `24127518` |
-| **Lớp** | `Khai thác dữ liệu và ứng dụng - 24KHMT1` |
-| **Email liên hệ** | `tnquan2407@clc.fitus.edu.vn` |
-| **Jupyter Book (GitHub Pages)** | `https://github.com/Quanbro07/data-mining` |
+| Thông tin                            | Chi tiết                                         |
+| :------------------------------------ | :------------------------------------------------ |
+| **Họ và tên**                | `Trần Ngọc Quân`                             |
+| **MSSV**                        | `24127518`                                      |
+| **Lớp**                        | `Khai thác dữ liệu và ứng dụng - 24KHMT1` |
+| **Email liên hệ**             | `tnquan2407@clc.fitus.edu.vn`                   |
+| **Jupyter Book (GitHub Pages)** | `https://github.com/Quanbro07/data-mining`      |
 
-> **Lưu ý:** Vui lòng cập nhật các trường `[...]` bằng thông tin cá nhân và URL GitHub Pages công khai trước khi nộp link lên Moodle.
 
 ---
 
@@ -39,16 +38,17 @@ Tiền xử lý dữ liệu chuỗi thời gian tài chính đòi hỏi lập lu
 - **Kích thước & Chất lượng:** `6,756` dòng × `5` cột (`~316.7 KB`), `0` giá trị thiếu tự nhiên (`6,756 non-null`), giá `Close` tăng từ `0.089206` USD (`2000-01-03`) lên vượt `186` USD (`186.64` USD ngày `2026-11-06`, `173.73` USD ngày `2026-11-11`).
 - **Chiến lược lưu trữ dữ liệu:** Không đẩy dữ liệu thô dung lượng lớn vào git nếu vượt giới hạn; mã tải dữ liệu tự động qua `yfinance` (`yf.download("NVDA", start="2000-01-01", end="2026-11-12")`) được tích hợp ngay đầu notebook [book/03_temporal_preprocessing.ipynb](book/03_temporal_preprocessing.ipynb) và xuất ra `data/raw/timeseries_a/nvda_raw.csv`.
 
-| Thuộc tính | Kiểu dữ liệu | Mô tả |
-| :--- | :--- | :--- |
-| `Date` (Index) | `DatetimeIndex` | Ngày giao dịch thị trường chứng khoán Mỹ |
-| `Close` | `float64` | Giá đóng cửa điều chỉnh (chuỗi phân tích chính) |
-| `High` | `float64` | Giá cao nhất trong phiên |
-| `Low` | `float64` | Giá thấp nhất trong phiên |
-| `Open` | `float64` | Giá mở cửa trong phiên |
-| `Volume` | `int64` | Khối lượng cổ phiếu khớp lệnh |
+| Thuộc tính     | Kiểu dữ liệu   | Mô tả                                                    |
+| :--------------- | :---------------- | :--------------------------------------------------------- |
+| `Date` (Index) | `DatetimeIndex` | Ngày giao dịch thị trường chứng khoán Mỹ           |
+| `Close`        | `float64`       | Giá đóng cửa điều chỉnh (chuỗi phân tích chính) |
+| `High`         | `float64`       | Giá cao nhất trong phiên                                |
+| `Low`          | `float64`       | Giá thấp nhất trong phiên                              |
+| `Open`         | `float64`       | Giá mở cửa trong phiên                                 |
+| `Volume`       | `int64`         | Khối lượng cổ phiếu khớp lệnh                       |
 
 ### Liên kết tài nguyên ngoài
+
 - **Tập dữ liệu tham chiếu công khai (Kaggle):** [Stock Market Data — paultimothymooney](https://www.kaggle.com/datasets/paultimothymooney/stock-market-data)
 - **Nguồn tải trực tiếp trong notebook:** Yahoo Finance API thông qua thư viện `yfinance==1.8.0` (`NVDA`)
 - **Đặc tả yêu cầu đồ án (HCMUS CS-TA):** [Tiền xử lý dữ liệu — Data Mining Lab Book](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/preprocessing/)
@@ -90,6 +90,7 @@ data-mining/
 ## 5. Hướng dẫn Cài đặt Môi trường, Chạy Notebook & Build Jupyter Book
 
 ### Bước 1: Tạo môi trường ảo và cài đặt phụ thuộc (`Python >= 3.10`)
+
 ```bash
 git clone https://github.com/Quanbro07/data-mining.git
 cd data-mining
@@ -103,14 +104,16 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-> **Thư viện chính sử dụng:** `numpy==2.5.4`, `pandas==3.1.1`, `scipy==1.18.1`, `statsmodels==0.15.0`, `arch==9.0.0`, `scikit-learn==1.9.1`, `torch==2.15.0`, `holidays==0.108`, `yfinance==1.8.0`, `matplotlib==3.11.2`.
+> **Thư viện chính sử dụng:** `numpy==2.5.4`, `pandas==3.1.1`, `scipy==1.18.1`, `statsmodels==0.15.0`, `scikit-learn==1.9.1`, `torch==2.15.0`, `holidays==0.108`, `yfinance==1.8.0`, `matplotlib==3.11.2`.
 
 ### Bước 2: Chạy sạch Notebook từ đầu đến cuối
+
 1. Mở [book/03_temporal_preprocessing.ipynb](book/03_temporal_preprocessing.ipynb) trong JupyterLab / VS Code.
 2. Chọn kernel `.venv`, đảm bảo có kết nối Internet để `yfinance` tải dữ liệu `NVDA`.
 3. Chạy **Run All** từ cell đầu đến cell cuối để tái tạo toàn bộ biểu đồ, kiểm định, kết quả huấn luyện và tự động xuất `data/raw/timeseries_a/nvda_raw.csv` cùng 33 file CSV trong `data/processed/timeseries_a/`.
 
 ### Bước 3: Cài đặt công cụ dựng sách và xuất bản Jupyter Book
+
 Cần đảm bảo đã có cấu hình mục lục `book/_toc.yml` và `book/_config.yml` trong thư mục `book/` trước khi build:
 
 ```bash
