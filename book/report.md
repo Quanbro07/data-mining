@@ -1,17 +1,23 @@
-# Báo cáo Phân tích So sánh và Thảo luận Kết quả — Phần (a): Chuỗi thời gian
+# Báo cáo Tổng hợp — Phân tích So sánh và Thảo luận Kết quả
+
+Báo cáo này tổng hợp số liệu thực nghiệm, kiểm định giả thuyết thống kê và phân tích phê bình cho toàn bộ pipeline tiền xử lý của cả **Phần (a) — Dữ liệu Chuỗi thời gian (`NVDA`)** trong [03_temporal_preprocessing.ipynb](03_temporal_preprocessing.ipynb) và **Phần (b) — Dữ liệu Văn bản (`Financial Tweets Sentiment`)** trong [06_text_preprocessing.ipynb](06_text_preprocessing.ipynb).
+
+---
+
+## Phần (a): Dữ liệu Chuỗi thời gian (NVDA)
 
 Báo cáo này tổng hợp số liệu thực nghiệm, kiểm định giả thuyết thống kê và phân tích phê bình cho toàn bộ pipeline tiền xử lý trên chuỗi giá đóng cửa (`Close`) của cổ phiếu **NVIDIA (`NVDA`)** giai đoạn `2000-01-03` – `2026-11-11` ($N = 6,756$ phiên) trong [03_temporal_preprocessing.ipynb](03_temporal_preprocessing.ipynb).
 
 ---
 
-## Chương 1: Phân tích Khám phá Chuỗi thời gian (Time Series EDA)
+### Chương 1: Phân tích Khám phá Chuỗi thời gian (Time Series EDA)
 
-### 1.1. Nhận diện trực quan qua Time Plot
+#### 1.1. Nhận diện trực quan qua Time Plot
 - **Xu hướng (*Trend*):** Cả 4 chuỗi giá (`Close`, `High`, `Low`, `Open`) tăng trưởng phi tuyến dạng tiệm cận hàm mũ, từ mức `0.089206` USD (`2000-01-03`) lên vượt `186` USD cuối năm `2026` (`186.64` USD ngày `2026-11-06`, `173.73` USD ngày `2026-11-11`).
 - **Tính mùa vụ (*Seasonality*):** Không bộc lộ chu kỳ lặp lại cố định rõ ràng bằng mắt thường; biến động chịu chi phối bởi chu kỳ bán dẫn/AI và điều kiện vĩ mô.
 - **Nhiễu (*Noise*):** Dao động hàng ngày khuếch đại mạnh ở vùng thị giá cao sau năm `2020`; riêng chuỗi `Volume` chịu chi phối bởi nhiễu với nhiều đột biến thanh khoản bất thường.
 
-### 1.2. Cấu trúc tự tương quan (ACF & PACF)
+#### 1.2. Cấu trúc tự tương quan (ACF & PACF)
 Với $n = 6,756$, ngưỡng trễ tối đa áp dụng công thức:
 
 $$\text{max\_lag} = \left\lfloor \min\left(10 \log_{10} n, \; \frac{n}{5}\right) \right\rfloor = 38$$
@@ -21,15 +27,15 @@ Khoảng tin cậy 95% kiểm định nhiễu trắng là $\pm \frac{1.96}{\sqrt
 - **PACF (giải Yule-Walker bằng đệ quy Durbin-Levinson):** Có một đỉnh nhọn duy nhất $\phi_{11} \approx 1.0$ tại $\text{lag} = 1$, sau đó cắt cụt ngay về xấp xỉ $0$ trong vùng tin cậy $95\%$ từ $\text{lag} \ge 2$.
 - **Kết luận:** Hình thái này khẳng định chuỗi giá `Close` tuân theo quá trình **Random Walk** bậc 1 ($AR(1)$), hàm ý $Y_t$ bị chi phối chủ yếu bởi $Y_{t-1}$ và nhiễu ngẫu nhiên.
 
-### 1.3. Thống kê trượt đa tỉ lệ (Rolling Mean & Std, $W \in \{7, 30, 90\}$)
+#### 1.3. Thống kê trượt đa tỉ lệ (Rolling Mean & Std, $W \in \{7, 30, 90\}$)
 - Cửa sổ ngắn $W = 7$ bám sát biến động tức thời; $W = 90$ làm mượt nhiễu tốt nhất nhưng chịu **độ trễ pha** rõ rệt (nằm thấp hơn đường `7D` và `30D` trong pha tăng dài).
 - **Rolling Mean** tăng dốc về cuối chuỗi và **Rolling Std** phình to từ gần `0` ở giai đoạn đầu lên biên độ lớn sau `2020`, chứng minh chuỗi gốc vi phạm đồng thời kỳ vọng không đổi và **phương sai đồng nhất (homoscedasticity)**.
 
 ---
 
-## Chương 2: Đánh giá Định lượng Kỹ thuật Điền khuyết & Nội suy
+### Chương 2: Đánh giá Định lượng Kỹ thuật Điền khuyết & Nội suy
 
-### 2.1. Kết quả sai số trên kịch bản khuyết MCAR (`5%`)
+#### 2.1. Kết quả sai số trên kịch bản khuyết MCAR (`5%`)
 Hàm `fault_injection` (`np.random.seed(42)`, tham số mặc định `missing_rate = 0.05`) che ngẫu nhiên không hoàn lại `4.99%` điểm trên `df_close_series`. Năm phương pháp được đo sai số (`MAE`, `RMSE`) và kiểm định phần dư **Ljung-Box** tại $\text{lag} = 38$ ($\alpha = 0.05$):
 
 | Phương pháp | MAE | RMSE | Ljung-Box Full Series ($Q$ / $p$-value) | Ljung-Box trên `missing_indices` ($Q$ / $p$-value) |
@@ -46,13 +52,13 @@ Hàm `fault_injection` (`np.random.seed(42)`, tham số mặc định `missing_r
 > 2. **Nghịch lý đa thức bậc cao & Cubic Spline:** $P_2$ (`0.3568`), $P_3$ (`0.3626`) và đặc biệt **Cubic Spline có MAE tệ nhất (`0.5341`)** do việc ép liên tục đạo hàm bậc 1, 2 qua các điểm biến động gắt dễ gây vọt lố (*overshoot* / hiện tượng Runge) trên chuỗi Random Walk.
 > 3. **Forward Fill có RMSE tệ nhất (`1.4083`):** Giả định giữ nguyên giá cũ gây sai số lớn cục bộ khi giá đổi xu hướng mạnh.
 
-### 2.2. Thảo luận phê bình về "Ảo giác thống kê" của Ljung-Box
+#### 2.2. Thảo luận phê bình về "Ảo giác thống kê" của Ljung-Box
 - **Trên toàn bộ chuỗi phần dư (`df_close_series - se_imputed`):** Cả 5 phương pháp đều có $p \ll 0.05$ (bác bỏ $H_0$), trong đó `Cubic Spline` có $Q = 134.25$ nhỏ nhất và `Linear` có $Q = 380.42$. Nguyên nhân là `95%` điểm không khuyết có phần dư bằng `0` xen kẽ các điểm nội suy tạo ra cấu trúc phụ thuộc giả tạo.
 - **Trên tập chỉ mục rời rạc (`missing_indices`):** Cả 5 phương pháp đều cho $p \in [0.4884, 0.9840] > 0.05$ (không bác bỏ $H_0$). Tuy nhiên, vì `missing_indices` rút ngẫu nhiên không giữ trục thời gian đều, cấu trúc tự tương quan bị phá vỡ, gây **ảo giác thống kê** rằng phần dư là nhiễu trắng độc lập.
 
 ---
 
-## Chương 3: Kiểm định Tính dừng (Stationarity Tests) & Biến đổi Dữ liệu
+### Chương 3: Kiểm định Tính dừng (Stationarity Tests) & Biến đổi Dữ liệu
 
 Pipeline kết hợp cặp kiểm định đối lập giả thuyết để tránh kết luận phiến diện:
 - **ADF** và **PP (Phillips-Perron):** $H_0$: Có nghiệm đơn vị (*không dừng*); bác bỏ $H_0$ khi $p \le 0.05$.
@@ -74,9 +80,9 @@ Pipeline kết hợp cặp kiểm định đối lập giả thuyết để trá
 
 ---
 
-## Chương 4: Phân rã Chuỗi thời gian & Thảo luận Strict RVR
+### Chương 4: Phân rã Chuỗi thời gian & Thảo luận Strict RVR
 
-### 4.1. Phân rã Cổ điển (`period = 252`) & Đánh giá RVR / Strict RVR
+#### 4.1. Phân rã Cổ điển (`period = 252`) & Đánh giá RVR / Strict RVR
 - **Additive ($Y_t = T_t + S_t + R_t$):** Từ năm `2020`, phần dư phình rộng tới `[-40, +20]`, bác bỏ giả định nhiễu có phương sai hằng số.
 - **Multiplicative ($Y_t = T_t \times S_t \times R_t$):** Phần dư dàn đều quanh trục `1.0` suốt 26 năm, chứng minh bản chất chuỗi giá tài chính mang cấu trúc **nhân tính** (biên độ tỷ lệ theo mức giá).
 - **Cách tính RVR & Strict RVR công bằng cho cả 3 mô hình:**
@@ -85,7 +91,7 @@ Pipeline kết hợp cặp kiểm định đối lập giả thuyết để trá
 
 $$\text{RVR}_{\text{multi}} = \frac{\text{Var}(\ln R_t)}{\text{Var}(\ln Y_t)}, \qquad \text{Strict RVR}_{\text{multi}} = \frac{\text{Var}(\ln R_t)}{\text{Var}\!\left(\ln(Y_t / T_t)\right)}$$
 
-### 4.2. STL Decomposition (LOESS, `period = 252`, `seasonal = 9`) & Đối chiếu Strict RVR
+#### 4.2. STL Decomposition (LOESS, `period = 252`, `seasonal = 9`) & Đối chiếu Strict RVR
 - Chỉ số RVR truyền thống trên chuỗi gốc cho kết quả gây hiểu nhầm:
 
 $$\text{RVR} = \frac{\text{Var}(R_t)}{\text{Var}(Y_t)} = 0.7723\% < 5\%$$
@@ -106,14 +112,14 @@ Cả 3 phương pháp đều cho thấy cùng bản chất: khi loại bỏ Tren
 
 ---
 
-## Chương 5: Trích xuất Đặc trưng Thời gian & So sánh 4 Kỹ thuật Phát hiện Dị thường
+### Chương 5: Trích xuất Đặc trưng Thời gian & So sánh 4 Kỹ thuật Phát hiện Dị thường
 
-### 5.1. Pipeline Trích xuất Đặc trưng trên nền Log-STL
+#### 5.1. Pipeline Trích xuất Đặc trưng trên nền Log-STL
 1. **Mã hóa chu kỳ tuần hoàn ($\sin/\cos$):** Ngày trong tuần với $T_{\text{tuần}} = 5$ (đã kiểm chứng `0` phiên giao dịch rơi vào T7/CN) và tháng trong năm với $T_{\text{tháng}} = 12$ nhằm bảo toàn tính liên tục khép kín.
 2. **Ngày lễ Hoa Kỳ (`holidays.US()`):** Cờ nhị phân `is_holiday` phát hiện `58` phiên giao dịch gắn với ngày lễ Hoa Kỳ.
 3. **Thống kê trượt đa tỉ lệ:** Tính `mean`, `std`, `max`, `min`, `skew` trên các cửa sổ $W \in \{7, 30, 90\}$ cho `log_resid`, `log_detrended`, và `log_deseasonalized`.
 
-### 5.2. Đối chiếu 4 Phương pháp Phát hiện Dị thường
+#### 5.2. Đối chiếu 4 Phương pháp Phát hiện Dị thường
 
 | Phương pháp | Chuỗi & Thiết lập đầu vào | Số dị thường | Vùng thời gian tập trung | Đặc trưng & Hạn chế |
 | :--- | :--- | :---: | :--- | :--- |
@@ -128,12 +134,12 @@ Cả 3 phương pháp đều cho thấy cùng bản chất: khi loại bỏ Tren
 
 ---
 
-## Chương 6: Đánh giá Định lượng trên Mô hình Dự báo & Kiểm chứng Data Leakage
+### Chương 6: Đánh giá Định lượng trên Mô hình Dự báo & Kiểm chứng Data Leakage
 
-### 6.1. Thiết kế thực nghiệm dự báo bước `t + 1`
+#### 6.1. Thiết kế thực nghiệm dự báo bước `t + 1`
 Từ biểu đồ PACF trên chuỗi dừng `log_diff_1` (`n = 6,755`, `max_lag = 38`), các độ trễ vượt ngưỡng tin cậy là `[8, 16, 17, 20, 30, 33]` $\to$ chọn bậc trễ **$p = 8$**. Ma trận đặc trưng `df_full` có kích thước `X: (6665, 32)` (8 trễ `log_ret` + 5 đặc trưng thời gian/lễ + 15 rolling stats trên `log_ret` + 4 đặc trưng STL), biến mục tiêu `y = target_log_ret` ($r_{t+1}$), chia tuần tự theo thời gian **80/20** (`5,332` train / `1,333` test). Giá dự báo khôi phục qua $\hat{P}_{t+1} = \exp(\ln P_t + \hat{r}_{t+1})$.
 
-### 6.2. Bảng đối chiếu Baseline và Audit Rò rỉ dữ liệu (Data Leakage)
+#### 6.2. Bảng đối chiếu Baseline và Audit Rò rỉ dữ liệu (Data Leakage)
 
 | Mô hình (Random Forest / Baseline) | Cấu hình đặc trưng | MAE | RMSE | Directional Accuracy | Đánh giá tính hợp lệ |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -143,14 +149,14 @@ Từ biểu đồ PACF trên chuỗi dừng `log_diff_1` (`n = 6,755`, `max_lag 
 | **4. Full Pipeline + STL (Leak)** | Toàn bộ `32` đặc trưng (gồm 4 cột STL) | `1.9943` | `3.1682` | `54.84%` | **Bị look-ahead bias** do STL lọc hai phía `[-t, +t]` |
 | **5. Tiền xử lý chuẩn — No-leak** | **`28` đặc trưng thuần quá khứ** | **`2.0141`** | **`3.1921`** | **`51.84%`** | **Mô hình nhân quả hợp lệ cuối cùng** |
 
-### 6.3. Phân tích phê bình về Rò rỉ dữ liệu & Hiệu quả thực chất
+#### 6.3. Phân tích phê bình về Rò rỉ dữ liệu & Hiệu quả thực chất
 1. **Vai trò quyết định của làm dừng dữ liệu:** Chuyển mục tiêu sang `log-return` giúp `RandomForestRegressor` (vốn là mô hình cây không có khả năng ngoại suy vượt ngưỡng lịch sử) giảm **97.32% MAE** (từ `75.1553` xuống `2.0141`), xử lý triệt để bài toán bùng nổ thang giá từ `0.089` lên `> 186` USD.
 2. **Audit Data Leakage qua Feature Importance:** Khi kiểm tra Top 10 đặc trưng chi phối `rf_reg` (mô hình 4), cả 4 đặc trưng từ STL toàn chuỗi đều lọt nhóm đầu (`log_trend_diff: 0.0664`, `log_detrended: 0.0608`, `log_resid: 0.0470`, `log_seasonal: 0.0429`). Do LOESS của STL dùng cửa sổ hai phía quanh thời điểm $t$, các biến này âm thầm rò rỉ thông tin tương lai $t+1$. Khi loại bỏ 4 cột này ở mô hình **No-leak** (giữ nguyên cùng bộ siêu tham số `rf_params`: `n_estimators=200, max_depth=12, min_samples_leaf=5, random_state=42` để đảm bảo so sánh có kiểm soát), `DirAcc` giảm từ `54.84%` về `51.84%` và MAE tăng từ `1.9943` lên `2.0141` — xác nhận phần lợi ảo đã bị bóc tách.
 3. **Giá trị thực chất & nhận xét phê bình:** Dù không còn rò rỉ, mô hình **No-leak (`28` đặc trưng)** vẫn đạt **MAE (`2.0141`) và RMSE (`3.1921`) thấp nhất** trong các mô hình hợp lệ và nâng **Directional Accuracy lên `51.84%`** (**+2.40 điểm phần trăm** so với Baseline Return-only `49.44%`). Khoảng cách hẹp so với mô hình Naive phản ánh đúng giả thuyết thị trường hiệu quả / Random Walk trên dữ liệu đơn biến.
 
 ---
 
-## Chương 7: Tổng kết Pipeline & Hướng Mở rộng
+### Chương 7: Tổng kết Pipeline & Hướng Mở rộng
 
 1. **Lựa chọn kỹ thuật tối ưu đã kiểm chứng:**
    - *Nội suy:* **Linear Interpolation** (`MAE = 0.2835`, `RMSE = 0.9049`) vượt trội đa thức bậc cao trên chuỗi tài chính.
@@ -158,3 +164,171 @@ Từ biểu đồ PACF trên chuỗi dừng `log_diff_1` (`n = 6,755`, `max_lag 
    - *Phân rã:* **Log-STL** kèm đánh giá **Strict RVR**, chỉ dùng làm công cụ **EDA & Anomaly Detection**, **không** đưa STL toàn chuỗi vào bài toán dự báo tương lai.
    - *Dị thường:* Phối hợp **Isolation Forest đa cửa sổ (`7/30/90`)** và **Autoencoder 1D (`Conv1d`)** để bao quát cả bất thường phân phối thống kê lẫn bất thường hình thái chuyển pha.
 2. **Định hướng mở rộng:** Bổ sung biến ngoại sinh sẵn có (`Volume`, độ biến động thực hiện, chỉ báo kỹ thuật đa tài sản) và cài đặt phân rã nhân quả (STL mở rộng theo từng cửa sổ trượt chỉ nhìn quá khứ) để cải thiện thêm biên độ dự báo.
+
+---
+
+## Phần (b): Dữ liệu Văn bản (Financial Tweets Sentiment)
+
+Phần này tổng hợp số liệu thực nghiệm, kiểm định giả thuyết phi tham số, đánh giá định lượng từng công đoạn tiền xử lý và phân tích so sánh các phương pháp biểu diễn văn bản trên tập dữ liệu `TimKoornstra/financial-tweets-sentiment` ($N = 38,091$ tweets) trong [06_text_preprocessing.ipynb](06_text_preprocessing.ipynb).
+
+---
+
+### Chương 1: Tổng quan Dữ liệu & Khám phá Văn bản (Text EDA)
+
+#### 1.1. Phân bố nhãn & Thống kê độ dài văn bản
+Tập dữ liệu thô gồm `38,091` dòng × `3` cột (`tweet`, `sentiment`, `url`), dung lượng bộ nhớ `~6.8 MB`, `0` giá trị thiếu tự nhiên. Phân bố nhãn có sự mất cân bằng nhẹ nghiêng về phía tích cực: **Bullish (`1`)** chiếm `17,368` mẫu (`45.60%`), **Neutral (`0`)** chiếm `12,181` mẫu (`31.98%`) và **Bearish (`2`)** chiếm `8,542` mẫu (`22.43%`).
+
+| Độ đo độ dài (Raw) | Bullish (Mean / Med / Std / Min–Max) | Neutral (Mean / Med / Std / Min–Max) | Bearish (Mean / Med / Std / Min–Max) |
+| :--- | :---: | :---: | :---: |
+| **Text Length** (ký tự gồm khoảng trắng) | `93.88` / `83.0` / `71.93` / `3–3507` | `94.43` / `85.0` / `49.82` / `1–359` | `99.53` / `84.0` / `97.38` / `5–4229` |
+| **Character Count** (không khoảng trắng) | `78.54` / `70.0` / — / `2–2864` | `81.04` / `73.0` / — / `0–316` | `83.38` / `71.0` / — / `4–3525` |
+| **Word Count** (số từ) | `15.42` / `13.0` / — / `1–636` | `13.83` / `12.0` / — / `0–63` | `16.49` / `13.0` / — / `1–701` |
+
+#### 1.2. Kiểm định Mann-Whitney U, Hiệu chỉnh Bonferroni & Cỡ hiệu ứng
+Do phân bố độ dài lệch phải mạnh (đuôi dài lên tới `4,229` ký tự ở nhóm Bearish và `3,507` ở Bullish), kiểm định phi tham số **Mann-Whitney U** hai phía được thực hiện cho 3 cặp nhóm cảm xúc trên 3 độ đo (tổng `9` phép thử), hiệu chỉnh **Bonferroni** ($m = 3$, $\alpha = 0.05$) và đo cỡ hiệu ứng bằng **rank-biserial correlation ($r_{rb}$)**:
+
+- **Ý nghĩa thống kê vs. Ý nghĩa thực tiễn:** `8/9` cặp bác bỏ $H_0$ sau hiệu chỉnh Bonferroni; cặp duy nhất không bác bỏ là `text_length` giữa **Bearish vs Neutral** ($p_{\text{raw}} = 2.99 \times 10^{-2}$, $p_{\text{bonferroni}} = 8.97 \times 10^{-2}$, $r_{rb} = -0.0177$). Tuy nhiên, **cả `9/9` cặp đều có $\lvert r_{rb} \rvert < 0.1$** (lớn nhất chỉ đạt `0.0983` ở `word_count` giữa Bearish vs Neutral). Điều này chứng minh $p$-value cực nhỏ bị chi phối bởi cỡ mẫu lớn ($N = 38,091$), còn sự khác biệt thực tế giữa 3 nhãn về độ dài là **không đáng kể** — không thể dùng độ dài để phân biệt cảm xúc.
+- **Hiện tượng đảo dấu giữa `char_count` và `word_count`:** Nhóm **Neutral** có `char_count` nhỉnh hơn Bullish/Bearish ($r_{rb} = -0.0455$ và $-0.0749$) nhưng lại có `word_count` ít hơn ($r_{rb} = +0.0717$ và $+0.0983$). Nguyên nhân là các tweet Neutral chứa nhiều **URL dài** và **tiêu đề tin tức/báo cáo tài chính** có từ ghép dài nhưng ít từ rời rạc.
+
+#### 1.3. Word Cloud, Top-50 Từ khóa & Phát hiện nhiễu
+- **Từ khóa đặc trưng theo lớp:**
+  - *Bullish:* `up` (`1,711`), `buy` (`1,626`), `not` (`1,030`), `long` (`759`), `good` (`649`), `bullish` (`527`).
+  - *Neutral:* `more` (`536`), `not` (`492`), `earnings` (`484`), `call` (`483`), `marketscreener` (`465`), `report` (`452`), `result` (`435`), `dividend` (`334`).
+  - *Bearish:* `not` (`891`), `short` (`823`), `down` (`700`), `sell` (`617`), `put` (`404`), `lower` (`258`), `fall` (`244`), `dump` (`238`).
+- **Phát hiện nhiễu dữ liệu nguồn:** Từ `aap` xuất hiện trong `889` tweet (`888` mẫu đến từ nguồn Kaggle `yash612/stockmarket-sentiment-dataset`) thực chất là mã cổ phiếu **`AAPL` bị mất chữ `L`** trong quá trình thu thập dữ liệu gốc. Ngoài ra, sự xuất hiện dày đặc của `marketscreener` ở nhóm Neutral phản ánh các bot tổng hợp tin tức tự động.
+
+#### 1.4. Độ đa dạng từ vựng (TTR / STTR) & Định luật Zipf
+Đánh giá **TTR** (*Type-Token Ratio*) và **STTR** (*Standardized TTR*, cửa sổ `1,000` token) sau khi loại bỏ stop words và cashtags:
+
+| Nhóm cảm xúc | Tổng token ($N$) | Từ vựng ($V$) | TTR ($V/N$) | STTR (`1,000`-token) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Bullish** | `123,872` | `12,006` | `0.0969` | `0.6650` |
+| **Neutral** | `90,159` | `13,711` | `0.1521` | `0.7370` |
+| **Bearish** | `72,713` | `9,315` | `0.1281` | `0.6818` |
+| **Toàn bộ Corpus** | `286,744` | `22,212` | `0.0775` | `0.7110` |
+
+- **Neutral có từ vựng phong phú nhất (`V = 13,711`, `STTR = 0.7370`)** dù tổng số token ít hơn Bullish khoảng `33,700` token, do tin tức tài chính bao phủ nhiều tên công ty, ngành nghề và sự kiện kinh tế hơn so với ngôn ngữ giao dịch lặp đi lặp lại (`buy`, `long`, `short`, `put`) của nhà đầu tư cá nhân.
+- **Định luật Zipf (hồi quy OLS trên log-binned):**
+  - *Có stop words:* $N = 464,088$, $V = 22,324$, độ dốc $\alpha = 1.0252$ (xấp xỉ chuẩn Zipf $\alpha \approx 1$), $R^2 = 0.9716$, từ xuất hiện 1 lần (*hapax legomena*) chiếm `10,832` từ (`48.52%`).
+  - *Không stop words:* $N = 286,748$, $V = 22,213$, $\alpha = 0.8331$, $R^2 = 0.9324$, *hapax* `10,839` từ (`48.80%`). Việc mất các từ chức năng tần suất cực cao ở đầu phân phối làm đường log-log phẳng hơn ở vùng hạng thấp.
+
+---
+
+### Chương 2: Pipeline Chuẩn hóa Văn bản 6 Bước
+
+Pipeline chuẩn hóa được thiết kế theo thứ tự bảo toàn ngữ nghĩa tài chính: giải mã thực thể HTML, xóa URL/mention/hashtag, chuẩn hóa ký tự đặc biệt & số, **mở rộng từ viết tắt tiếng Anh** (*contractions*: `don't` $\to$ `do not`) nhưng **giữ lại** `$cashtag`, dấu `%` và ký hiệu quý tài chính (`q1–q4`).
+
+| Bước chuẩn hóa | Vocab Size | Giảm vs bước trước | Giảm vs Raw | Char Mean (Med / Std) | Word Mean (Med / Std) | Tweet rỗng |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0. Raw** | `98,321` | `—` | `0.00%` | `95.32` (`84.0` / `72.69`) | `15.15` (`13.0` / `12.42`) | `1` |
+| **1. Lowercase** | `86,537` | `-11.99%` | `-11.99%` | `95.32` (`84.0` / `72.69`) | `15.15` (`13.0` / `12.42`) | `1` |
+| **2. Remove HTML** | `86,506` | `-0.04%` | `-12.02%` | `95.21` (`—` / `—`) | `15.15` (`—` / `—`) | `1` |
+| **3. Remove URL** | `74,839` | `-13.49%` | `-23.88%` | `88.10` (`76.0` / `—`) | `14.83` (`12.0` / `—`) | `4` |
+| **4. Mention & Hashtag** | `66,955` | `-10.53%` | `-31.90%` | `83.23` (`72.0` / `—`) | `14.40` (`—` / `—`) | `8` |
+| **5. Special & Numbers** | `30,729` | `-54.10%` | `-68.75%` | `77.49` (`67.0` / `—`) | `13.47` (`11.0` / `—`) | `12` |
+| **6. Whitespace** | `30,729` | `0.00%` | `-68.75%` | `73.90` (`64.0` / `65.45`) | `13.47` (`11.0` / `12.05`) | `12` |
+
+- **Nhận xét định lượng:** Tổng thể pipeline thu gọn từ vựng từ `98,321` xuống còn `30,729` (**giảm `68.75%`**). Bước 5 (`Special & Numbers`) đóng góp mức giảm mạnh nhất (`-54.10%` so với bước 4) do gộp các biến thể dấu câu dính liền từ và số liệu nhiễu, trong khi vẫn giữ được tín hiệu miền tài chính (`$aapl`, `%`, `q1–q4`).
+- Sau khi loại bỏ `12` tweet rỗng, tập dữ liệu sạch còn **`38,079` tweets**, được chia phân tầng (**Stratified 80/20**) thành `train_df` (`30,463` mẫu) và `test_df` (`7,616` mẫu).
+
+---
+
+### Chương 3: So sánh 5 Phương pháp Tokenization
+
+Năm chiến lược tách từ được huấn luyện/áp dụng trên `train_df` (`30,463`) và đánh giá tỷ lệ từ ngoài từ điển (**Test OOV**) cùng độ dài chuỗi trung bình trên `test_df` (`7,616`):
+
+| Phương pháp Tokenization | Vocab Size | Test OOV Rate | Độ dài chuỗi TB | Đánh giá ứng dụng |
+| :--- | :---: | :---: | :---: | :--- |
+| **Word-Level (NLTK)** | `26,247` | `2.9596%` | `14.52` | Phù hợp cho BoW/TF-IDF; còn OOV với mã mới/slang |
+| **Sentence-level (`tweet_clean`)** | `29,383` | `94.8792%` | `1.00` | Không phù hợp phân tích từ vựng vì mỗi tweet gần như là 1 câu duy nhất |
+| **Sentence-level (keep punct)** | `39,701` | `90.2075%` | `1.40` | OOV vẫn >90% do tweet hiếm khi lặp nguyên văn câu |
+| **Character-level** | `44` | `0.0000%` | `73.52` | Triệt tiêu OOV nhưng làm chuỗi dài gấp ~5 lần Word-level |
+| **Subword BPE (HF, `vocab=8000`, `min_freq=2`)** | `8,000` | `0.0000%` | `16.39` | **Cân bằng tối ưu:** `0%` OOV, vocab nhỏ hơn `3.28×` Word-level, độ dài chỉ tăng `12.9%` |
+
+---
+
+### Chương 4: Loại bỏ Stop Words, Mutual Information & Thực nghiệm Naive Bayes
+
+Để kiểm chứng giả thuyết *"Loại bỏ stop words mặc định có thể làm mất tín hiệu cảm xúc tài chính"*, notebook tính **Mutual Information (MI)** giữa từng token và nhãn cảm xúc (đơn vị *nats*) và huấn luyện **Multinomial Naive Bayes** trên `train_df`/`test_df`:
+
+| Cấu hình Stop Words | Vocab Size | Mean MI (nats) | NB Accuracy | NB Macro-F1 | NB Weighted-F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Before (Keep All)** | `27,503` | `0.000083` | `0.7067` | `0.6813` | `0.7021` |
+| **After (NLTK Default)** | `27,363` (`-140`, `-0.51%`) | `0.000079` | `0.7073` | `0.6812` | `0.7024` |
+| **After (Domain-Aware)** | `27,377` (`-126`, `-0.46%`) | `0.000081` | **`0.7118`** | **`0.6879`** | **`0.7075`** |
+
+- **Phát hiện từ Mutual Information:** `140` stop words của NLTK xuất hiện trong tập dữ liệu có Mean MI đạt **`0.000803 nats`** — **cao gấp ~10 lần** mức trung bình của các từ còn lại (`0.000079 nats`). Các stop words mang thông tin cực cao gồm: `down` (`0.011159`), `up` (`0.006452`), `i` (`0.006314`), `it` (`0.005488`), `not` (`0.003495`), `my` (`0.003154`), `above` (`0.002779`), `below` (`0.002737`).
+- **Kết luận:** Xóa mù quáng bộ NLTK Default làm Macro-F1 giảm nhẹ (`0.6813` $\to$ `0.6812`). Khi thiết kế bộ **Domain-Aware** (giữ lại `14` từ phủ định & chỉ hướng giá: `not, no, nor, up, down, above, below, over, under, more, most, out, off, against`), hiệu năng Naive Bayes tăng rõ rệt lên **Accuracy `0.7118`**, **Macro-F1 `0.6879`** (`+0.0066` so với Keep All).
+
+---
+
+### Chương 5: Stemming & Lemmatization (Collision Rate & 5-Fold CV)
+
+Đánh giá 3 kỹ thuật chuẩn hóa hình thái từ trên nền **Domain-Aware Stopwords** bằng **5-fold Stratified Cross-Validation** với `LogisticRegression`:
+
+| Phương pháp | Vocab Size | Collision Rate | CV Accuracy ($\text{Mean} \pm \text{Std}$) | CV Macro-F1 ($\text{Mean} \pm \text{Std}$) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Baseline (Domain-Aware SW)** | `27,377` | `0.00%` | `0.7312 ± 0.0028` | `0.7088 ± 0.0033` |
+| **Porter Stemmer** | `21,265` | `35.22%` | `0.7317 ± 0.0022` | `0.7119 ± 0.0029` |
+| **Snowball Stemmer** | `21,339` | `34.50%` | **`0.7323 ± 0.0027`** | **`0.7126 ± 0.0036`** |
+| **WordNet Lemmatizer (POS)** | `23,957` | `26.24%` | `0.7305 ± 0.0027` | `0.7103 ± 0.0031` |
+
+- **Snowball Stemmer** đạt hiệu năng cao nhất (**CV Acc `0.7323`**, **CV Macro-F1 `0.7126`**) đồng thời giảm `22.06%` kích thước từ vựng và ít gộp nhầm từ hơn Porter (`Collision Rate 34.50%` vs `35.22%`).
+- **WordNet Lemmatizer** có `Collision Rate` thấp nhất (`26.24%`) và giữ nguyên từ gốc đọc được, nhưng kém linh hoạt trước tiếng lóng mạng xã hội tài chính hoặc từ ghép không có trong từ điển WordNet nên không vượt qua được Snowball ở bài toán phân lớp tuyến tính.
+
+---
+
+### Chương 6: Vector hóa & Phân tích Không gian Đặc trưng
+
+Sử dụng chuỗi token sau **Snowball Stemmer** (`snowball_texts`), đánh giá trên ma trận đầy đủ và không gian mẫu phân tầng `3,000` tweets cho các chỉ số hình học (Cosine Similarity & Silhouette):
+
+| Biểu diễn | Số chiều | Độ thưa (Sparsity) | Cos Same | Cos Diff | Cosine Gap | Silhouette (Cos) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **BoW (1-gram)** | `10,786` | `99.9193%` | `0.0152` | `0.0096` | `0.0056` | `0.0030` |
+| **BoW (1–2 gram)** | `40,706` | `99.9693%` | `0.0108` | `0.0069` | `0.0040` | `0.0022` |
+| **BoW (1–3 gram)** | `54,944` | `99.9746%` | `0.0101` | `0.0064` | `0.0036` | `0.0020` |
+| **TF-IDF (1-gram)** | `10,786` | `99.9193%` | `0.0089` | `0.0056` | `0.0033` | `0.0019` |
+| **TF-IDF (1–2 gram)** | `40,706` | `99.9693%` | `0.0049` | `0.0030` | `0.0018` | `0.0011` |
+| **TF-IDF (1–3 gram)** | `54,944` | `99.9746%` | `0.0044` | `0.0028` | `0.0017` | `0.0010` |
+| **Word2Vec (Skip-gram, `d=100`)** | `100` | `0.0722%` | **`0.0692`** | `0.0347` | **`0.0345`** | **`0.0035`** |
+
+- **Lời nguyền số chiều cao ở không gian thưa:** Khi mở rộng lên 1–2 gram (`40,706` chiều) và 1–3 gram (`54,944` chiều), độ thưa vượt `99.96%` khiến khoảng cách Cosine giữa hai tweet cùng lớp và khác lớp đều tiệm cận `0`.
+- **Word2Vec (`Word2VecTorch`, Skip-gram $d=100$):** Thu gọn chiều xuống `100`, tăng **Cosine Gap lên `0.0345`** (gấp `6×` BoW 1-gram) và gom cụm tốt các mã cổ phiếu cùng hệ sinh thái (`$aapl` gần `$gspc` `0.7152`, `$msft` `0.6115`, `$soxx` `0.5939`). Tuy nhiên, Word2Vec bộc lộ hạn chế cố hữu **Antonym Collapse** (*sụp đổ từ trái nghĩa*): `bullish` và `bearish` có độ tương đồng Cosine tới **`0.5973`** vì cùng xuất hiện trong ngữ cảnh cú pháp giống hệt nhau.
+
+---
+
+### Chương 7: `[Nâng cao]` Sentence Transformer (`all-MiniLM-L6-v2`) vs TF-IDF
+
+So sánh mô hình nhúng câu tiền huấn luyện **`all-MiniLM-L6-v2`** (`384` chiều, tiền xử lý tối giản chỉ xóa HTML/URL và chuẩn hóa khoảng trắng nhằm giữ ngữ cảnh cú pháp) với `TF-IDF (1-gram)` và `TF-IDF (1–2 gram)` trên hai tác vụ:
+
+#### 7.1. Phân cụm không giám sát K-Means ($k = 3$, trên `2,997` tweets hợp lệ)
+
+| Biểu diễn | K-Means Silhouette (Cosine) | K-Means Silhouette (Euclidean) | Ground-Truth Silhouette (Cosine) |
+| :--- | :---: | :---: | :---: |
+| **TF-IDF (1-gram)** | `0.0085` | `0.0051` | `0.0019` |
+| **TF-IDF (1–2 gram)** | `0.0001` | `0.0024` | `0.0011` |
+| **all-MiniLM-L6-v2 (`384-d`)** | **`0.0358`** | **`0.0201`** | **`0.0038`** |
+
+`all-MiniLM-L6-v2` tạo cấu trúc cụm tự nhiên tách biệt tốt nhất (`0.0358`), nhưng **Ground-Truth Silhouette vẫn rất thấp (`0.0038`)**. Nguyên nhân là không gian embedding không giám sát gom cụm theo **chủ đề / mã cổ phiếu** (ví dụ: tweet về `$TSLA`, tweet báo cáo lợi nhuận) thay vì theo **cực cảm xúc** (`Bullish` vs `Bearish`).
+
+#### 7.2. Phân lớp có giám sát LinearSVC (trên `test_df`, `7,616` tweets)
+
+| Biểu diễn | Số chiều | Test Accuracy | Macro-F1 | Weighted-F1 | F1 Neutral | F1 Bullish | F1 Bearish |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TF-IDF (1-gram)** | `10,786` | `0.7281` | `0.7110` | `0.7266` | `0.7170` | `0.7761` | `0.6399` |
+| **TF-IDF (1–2 gram)** | `40,706` | **`0.7563`** | **`0.7403`** | **`0.7549`** | **`0.7475`** | **`0.8002`** | **`0.6731`** |
+| **all-MiniLM-L6-v2** | `384` | `0.6882` | `0.6634` | `0.6838` | `0.6827` | `0.7433` | `0.5643` |
+
+- **Tại sao TF-IDF (1–2 gram) vượt `all-MiniLM-L6-v2` tới `+7.69%` Macro-F1?**
+  1. **Sức mạnh của bigram từ vựng trực tiếp:** Các cụm từ ngắn mang tính quyết định cảm xúc tài chính (`not buy`, `short put`, `going down`, `earnings beat`) được `TF-IDF (1–2 gram)` giữ nguyên dưới dạng đặc trưng tường minh cho siêu phẳng `LinearSVC`.
+  2. **Lệch miền & Antonym Collapse trên embedding đóng băng:** `all-MiniLM-L6-v2` là encoder đa miền chưa tinh chỉnh (*fine-tune*) cho tài chính nên nén các câu trái chiều nhưng cùng chủ đề vào gần nhau, làm suy giảm mạnh lớp thiểu số **Bearish** (F1 chỉ đạt `0.5643`, Recall `0.5023`).
+
+---
+
+### Chương 8: Tổng kết & Khuyến nghị Pipeline tối ưu cho Phần (b)
+
+| Mục tiêu ứng dụng | Pipeline Tiền xử lý khuyến nghị | Phương pháp Biểu diễn |
+| :--- | :--- | :--- |
+| **Phân lớp cảm xúc tốc độ cao (`LinearSVC` / `LogisticRegression`)** | Chuẩn hóa 6 bước (giữ `$cashtag`, `%`, `q1–q4`) $\to$ **Domain-Aware Stopwords** (giữ từ phủ định & hướng giá) $\to$ **Snowball Stemmer** | **TF-IDF (1–2 gram)** (`Acc = 0.7563`, `Macro-F1 = 0.7403`) |
+| **Mô hình ngôn ngữ chuyên ngành (VD: FinBERT fine-tuning)** | Làm sạch tối giản (chỉ xóa HTML/URL, chuẩn hóa khoảng trắng; giữ nguyên dấu câu, viết hoa, `$cashtag`) | **Subword BPE / WordPiece** (`0%` OOV) |
+| **Tìm kiếm ngữ nghĩa / Phân cụm theo chủ đề** | Làm sạch tối giản giữ cấu trúc câu tự nhiên | **Sentence Transformer (`all-MiniLM-L6-v2`)** |

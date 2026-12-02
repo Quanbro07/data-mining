@@ -1,11 +1,12 @@
 version: 1
 project:
-  title: "Đồ án Tiền xử lý Dữ liệu — Chuỗi thời gian (NVDA)"
+  title: "Đồ án Tiền xử lý Dữ liệu — Chuỗi thời gian (NVDA) & Văn bản (Financial Tweets)"
   authors:
     - name: "Trần Ngọc Quân"
   toc:
     - file: index.md
     - file: 03_temporal_preprocessing.ipynb
+    - file: 06_text_preprocessing.ipynb
     - file: report.md
 site:
   template: book-theme
