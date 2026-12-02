@@ -30,6 +30,7 @@ Repository này xây dựng một **Jupyter Book** hoàn chỉnh gồm hai phầ
 4. **Phân rã chuỗi & Strict RVR:** Đối chiếu **Additive**, **Multiplicative** và **STL (LOESS)** (`period = 252`, `seasonal = 9`) trên thang **Log**.
 5. **Trích xuất đặc trưng & Phát hiện dị thường:** Mã hóa chu kỳ ($\sin/\cos$), cờ ngày lễ Mỹ (`holidays.US()`, `58` phiên), rolling stats; đối chiếu **4 phương pháp phát hiện dị thường** (STL $3\sigma$, Z-score, Isolation Forest đơn/đa tỉ lệ, **Autoencoder 1D** PyTorch `Conv1d`).
 6. **Đánh giá định lượng & Audit Data Leakage:** `RandomForestRegressor` (PACF `p = 8`, `32` đặc trưng) vs 3 baseline; loại bỏ *look-ahead bias* của STL để thiết lập mô hình **No-leak** (`28` đặc trưng nhân quả, giảm `97.32%` MAE so với Raw Price, `DirAcc = 51.84%`).
+7. **`[Nâng cao]` Phân tích nhân quả Granger (Granger Causality):** Hệ `4` biến đa biến dừng (`Log_Return`, `Volatility`, `Vol_Change`, `Close_Pos`), chọn độ trễ `p = 9` theo BIC (`VAR`), kiểm định `12` cặp có hướng + hiệu chỉnh **Bonferroni** ($\alpha_{\text{bonf}} = 0.00417$) và trực quan hóa đồ thị có hướng (`Volatility` nhận `3` mũi tên mạnh; `Log_Return` không nhận mũi tên mạnh nào).
 
 ### Phần (b) — Dữ liệu Văn bản (`Financial Tweets Sentiment`, `38,091` tweets)
 
@@ -48,7 +49,7 @@ Repository này xây dựng một **Jupyter Book** hoàn chỉnh gồm hai phầ
 ### 3.1. Phần (a) — Cổ phiếu NVIDIA (`NVDA`)
 
 - **Nguồn & Khoảng thời gian:** Tải tự động qua `yfinance` (`yf.download("NVDA", start="2000-01-01", end="2026-11-12")`), giai đoạn `2000-01-03` đến `2026-11-11` (`6,756` phiên giao dịch ngày làm việc).
-- **Kích thước & Chất lượng:** `6,756` dòng × `5` cột (`~316.7 KB`), `0` giá trị thiếu tự nhiên, lưu tại `data/raw/timeseries_a/nvda_raw.csv`.
+- **Kích thước & Chất lượng:** `6,756` dòng × `5` cột (`~316.7 KB`), `0` giá trị thiếu tự nhiên, lưu tại `data/raw/a_timeseries/nvda_raw.csv`.
 
 | Thuộc tính                | Kiểu dữ liệu   | Mô tả                                                    |
 | :-------------------------- | :---------------- | :--------------------------------------------------------- |
@@ -94,12 +95,12 @@ data-mining/
 │   └── report.md                              # Báo cáo phân tích so sánh & thảo luận cho Phần (a) & (b)
 └── data/
     ├── raw/
-    │   ├── timeseries_a/
+    │   ├── a_timeseries/
     │   │   └── nvda_raw.csv                   # Dữ liệu thô OHLCV NVDA (6,756 × 5)
     │   └── text_b/
     │       └── financial_tweets_sentiment_raw.csv  # Dữ liệu thô Financial Tweets (38,091 × 3)
     └── processed/
-        ├── timeseries_a/                      # 34 file CSV kết quả từng giai đoạn Phần (a)
+        ├── a_timeseries/                      # 36 file CSV kết quả từng giai đoạn Phần (a)
         │   ├── se_ff.csv, se_p1.csv, se_p2.csv, se_p3.csv, se_spline.csv
         │   ├── se_box_cox.csv, se_log.csv, box_cox_diff_1.csv, log_diff_1.csv
         │   ├── stl_trend.csv, stl_seasional.csv, stl_resid.csv
@@ -109,9 +110,9 @@ data-mining/
         │   ├── df_residual_extract_{7,30,90}.csv
         │   ├── df_detrend_extract_{7,30,90}.csv
         │   ├── df_deseasonal_extract_{7,30,90}.csv
-        │   ├── anomolies.csv, anomaly_z_score.csv
+        │   ├── anomolies.csv, anomaly_ae.csv, anomaly_z_score.csv
         │   ├── df_iforest_size_30.csv, df_iforest_all.csv, df_compare.csv
-        │   ├── feat_all.csv
+        │   ├── feat_all.csv, df_model_full.csv
         │   └── granger.csv
         └── text_b/                            # Dữ liệu sau xử lý, 12 CSV tổng hợp & embeddings Phần (b)
             ├── train_clean.csv, test_clean.csv, tweets_normalized_all.csv

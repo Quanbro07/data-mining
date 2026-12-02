@@ -16,6 +16,7 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 5. **Trích xuất đặc trưng (Log-STL):** Mã hóa chu kỳ ($\sin/\cos$ với $T_{\text{tuần}} = 5$, $T_{\text{tháng}} = 12$), cờ ngày lễ Mỹ (`holidays.US()`, `58` phiên) và thống kê trượt (`mean`, `std`, `max`, `min`, `skew`) trên `log_resid`, `log_detrended`, `log_deseasonalized`.
 6. **Phát hiện dị thường đa góc nhìn:** Đối chiếu 4 kỹ thuật — **STL $3\sigma$** (`248` điểm), **Z-score** (`324` điểm), **Isolation Forest** đơn (`68` điểm) vs đa tỉ lệ (`67` điểm, đồng thuận `99.21%`) và mạng tích chập **Autoencoder 1D** (PyTorch `Conv1d`, cửa sổ trượt `30` ngày).
 7. **Đánh giá định lượng & Kiểm chứng Data Leakage:** Xây dựng ma trận `32` đặc trưng (`p = 8` từ PACF trên `log_diff_1`), huấn luyện `RandomForestRegressor` so với 3 baseline (`Raw Price`, `Naive`, `Return-only`), kiểm chứng *look-ahead bias* của STL toàn chuỗi và thiết lập mô hình chuẩn **No-leak** (`28` đặc trưng nhân quả).
+8. **`[Nâng cao]` Phân tích nhân quả Granger (Granger Causality):** Xây dựng hệ `4` biến đa biến dừng (`Log_Return`, `Volatility`, `Vol_Change`, `Close_Pos`), chọn bậc trễ `p_opt = 9` theo `BIC` từ mô hình `VAR`, kiểm định `12` cặp có hướng kèm hiệu chỉnh **Bonferroni** ($\alpha_{\text{bonf}} = 0.00417$) và trực quan hóa bằng đồ thị có hướng.
 
 ### Phần (b) — Dữ liệu Văn bản (`Financial Tweets Sentiment`)
 1. **Text EDA & Kiểm định thống kê:** Phân tích phân bố nhãn (`Bullish`, `Neutral`, `Bearish`), độ dài văn bản/ký tự/từ, kiểm định **Mann-Whitney U** (hiệu chỉnh **Bonferroni** & cỡ hiệu ứng **rank-biserial $r_{rb}$**), **Word Cloud** & Top-50 từ khóa (phát hiện nhiễu `aap` và bot tin tức `marketscreener`), độ đa dạng từ vựng (**TTR/STTR**) và **Định luật Zipf** (log-binned OLS).
@@ -65,7 +66,7 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 
 ```mermaid
 flowchart TD
-    A["Tải dữ liệu NVDA qua yfinance (6,756 x 5)"] --> B["Lưu dữ liệu thô: data/raw/timeseries_a/nvda_raw.csv"]
+    A["Tải dữ liệu NVDA qua yfinance (6,756 x 5)"] --> B["Lưu dữ liệu thô: data/raw/a_timeseries/nvda_raw.csv"]
     B --> C["Time Series EDA: Time Plot, ACF/PACF (max_lag=38), Rolling (7, 30, 90)"]
     C --> D["Tạo khuyết MCAR (5%) & Nội suy: FF, P1, P2, P3, Spline"]
     D --> E["Đánh giá: MAE, RMSE & Ljung-Box (lag=38)"]
@@ -77,7 +78,9 @@ flowchart TD
     G --> K["Chọn bậc trễ PACF (p=8) & ghép 32 đặc trưng (df_full)"]
     I --> K
     K --> L["Đánh giá Random Forest vs 3 Baselines & loại Data Leakage (No-leak 28 features)"]
-    L --> M["Xuất 34 file CSV kết quả vào data/processed/timeseries_a/"]
+    G --> N["Nâng cao: Phân tích Nhân quả Granger (4 biến, VAR p=9, Directed Graph)"]
+    L --> M["Xuất 36 file CSV kết quả vào data/processed/a_timeseries/"]
+    N --> M
 ```
 
 ### 3.2. Pipeline Phần (b) — Dữ liệu Văn bản (`Financial Tweets Sentiment`)
@@ -115,12 +118,12 @@ data-mining/
 │   └── report.md                              # Báo cáo phân tích định lượng & thảo luận cho Phần (a) & (b)
 └── data/
     ├── raw/
-    │   ├── timeseries_a/
+    │   ├── a_timeseries/
     │   │   └── nvda_raw.csv                   # Dữ liệu thô OHLCV NVDA (6,756 × 5)
     │   └── text_b/
     │       └── financial_tweets_sentiment_raw.csv  # Dữ liệu thô Financial Tweets (38,091 × 3)
     └── processed/
-        ├── timeseries_a/                      # 34 file CSV kết quả từng công đoạn Phần (a)
+        ├── a_timeseries/                      # 36 file CSV kết quả từng công đoạn Phần (a)
         │   ├── se_ff.csv, se_p1.csv, se_p2.csv, se_p3.csv, se_spline.csv
         │   ├── se_box_cox.csv, se_log.csv, box_cox_diff_1.csv, log_diff_1.csv
         │   ├── stl_trend.csv, stl_seasional.csv, stl_resid.csv
@@ -130,9 +133,9 @@ data-mining/
         │   ├── df_residual_extract_{7,30,90}.csv
         │   ├── df_detrend_extract_{7,30,90}.csv
         │   ├── df_deseasonal_extract_{7,30,90}.csv
-        │   ├── anomolies.csv, anomaly_z_score.csv
+        │   ├── anomolies.csv, anomaly_ae.csv, anomaly_z_score.csv
         │   ├── df_iforest_size_30.csv, df_iforest_all.csv, df_compare.csv
-        │   ├── feat_all.csv
+        │   ├── feat_all.csv, df_model_full.csv
         │   └── granger.csv
         └── text_b/                            # Dữ liệu sau xử lý, 12 CSV tổng hợp & embeddings Phần (b)
             ├── train_clean.csv, test_clean.csv, tweets_normalized_all.csv
@@ -147,6 +150,6 @@ data-mining/
 
 ### Nội dung các phần trong Book
 1. **Trang mở đầu (`index.md`):** Trình bày mục tiêu đồ án, đặc tả dữ liệu cho cả Phần (a) và Phần (b), sơ đồ kiến trúc pipeline và sơ đồ tổ chức thư mục dữ liệu.
-2. **[Phần (a): Tiền xử lý Chuỗi thời gian (03_temporal_preprocessing.ipynb)](03_temporal_preprocessing.ipynb):** Notebook thực thi sạch toàn bộ pipeline EDA, kiểm định thống kê, mô hình `TimeSeriesAutoEncoder` (PyTorch), `RandomForestRegressor` và xuất CSV tự động.
+2. **[Phần (a): Tiền xử lý Chuỗi thời gian (03_temporal_preprocessing.ipynb)](03_temporal_preprocessing.ipynb):** Notebook thực thi sạch toàn bộ pipeline EDA, kiểm định thống kê, mô hình `TimeSeriesAutoEncoder` (PyTorch), `RandomForestRegressor`, `[Nâng cao]` phân tích nhân quả **Granger Causality** và xuất CSV tự động.
 3. **[Phần (b): Tiền xử lý Dữ liệu Văn bản (06_text_preprocessing.ipynb)](06_text_preprocessing.ipynb):** Notebook thực thi sạch toàn bộ pipeline Text EDA, chuẩn hóa 6 bước, tokenization, stop words + MI, stemming/lemmatization, vector hóa BoW/TF-IDF/Word2Vec, `all-MiniLM-L6-v2` và xuất dữ liệu tự động.
 4. **[Báo cáo Phân tích So sánh & Thảo luận (report.md)](report.md):** Tổng hợp đầy đủ các bảng số liệu thực nghiệm, đối chiếu định lượng và nhận xét phê bình ở từng công đoạn cho cả Phần (a) và Phần (b).

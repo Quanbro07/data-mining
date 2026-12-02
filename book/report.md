@@ -102,8 +102,8 @@ $$\text{Strict RVR} = \frac{\text{Var}(R_t)}{\text{Var}(Y_t - T_t)} = \frac{\tex
 
 | Phương pháp phân rã | RVR | Strict RVR | Số điểm hợp lệ | Nhận xét ngắn |
 | :--- | :---: | :---: | :---: | :--- |
-| **Additive (`Close` gốc)** | *(chạy cell mới)* | *(chạy cell mới)* | `6,504` | Cùng "ảo giác Trend", mất 252 điểm biên, nhiễu phình mạnh sau 2020 |
-| **Multiplicative (Log-scale)** | *(chạy cell mới)* | *(chạy cell mới)* | `6,504` | Ổn định biên độ theo tỷ lệ % tốt hơn Additive nhưng vẫn mất 252 điểm biên & mùa vụ cố định |
+| **Additive (`Close` gốc)** | `1.3275%` | `95.8214%` | `6,504` | Cùng "ảo giác Trend", mất 252 điểm biên, nhiễu phình mạnh sau 2020 |
+| **Multiplicative (Log-scale)** | `0.6339%` | `97.2076%` | `6,504` | Ổn định biên độ theo tỷ lệ % tốt hơn Additive nhưng vẫn mất 252 điểm biên & mùa vụ cố định |
 | **STL (`Close` gốc)** | `0.7723%` | `68.3068%` | `6,756` | Giữ đủ toàn bộ chuỗi; hơn 2/3 biến động phi xu hướng là nhiễu ngẫu nhiên |
 | **STL (`Box-Cox`)** | — | `68.3951%` | `6,756` | Cấu trúc tỷ lệ nhiễu tương đương chuỗi gốc |
 | **STL (`Log`)** | — | `74.0190%` | `6,756` | Nén biên độ vùng giá cao, chuyển nhân tính thành cộng tính chuẩn |
@@ -156,13 +156,49 @@ Từ biểu đồ PACF trên chuỗi dừng `log_diff_1` (`n = 6,755`, `max_lag 
 
 ---
 
-### Chương 7: Tổng kết Pipeline & Hướng Mở rộng
+### Chương 7: `[Nâng cao]` Phân tích Nhân quả Granger (Granger Causality)
+
+#### 7.1. Xây dựng hệ đa biến & Kiểm định tính dừng (ADF / PP / KPSS)
+Từ dữ liệu OHLCV của `NVDA`, xây dựng ma trận đa biến `df_mv` (`6,755 × 4`) gồm `4` đặc trưng tài chính và kiểm định tính dừng chặt chẽ bằng bộ ba **ADF / PP / KPSS** ($\alpha = 0.05$) để tránh nhân quả giả (*spurious causality*):
+
+- **`Log_Return = np.log(Close / Close.shift(1))`:** Đạt tính dừng sẵn (ADF `-14.1581`, $p = 2.10 \times 10^{-26}$; PP `-82.8034`, $p = 0.0$; KPSS `0.2109`, $p \ge 0.10$).
+- **`Vol_Change = np.log1p(Volume).diff()`:** Đạt tính dừng sẵn (ADF `-19.5990`, $p = 0.0$; PP `-235.9593`, $p = 0.0$; KPSS `0.0369`, $p \ge 0.10$).
+- **`Volatility = np.log(High / Low)`:** Chuỗi gốc mâu thuẫn (ADF `-5.4831`, PP `-65.8261`, nhưng KPSS `4.0680`, $p \le 0.01$) $\to$ lấy sai phân bậc 1 đạt dừng hoàn toàn (ADF `-20.3322`, $p = 0.0$; PP `-317.9544`, $p = 0.0$; KPSS `0.1105`, $p \ge 0.10$).
+- **`Close_Pos = (Close - Low) / (High - Low + 1e-9)`:** Chuỗi gốc mâu thuẫn (ADF `-28.6343`, PP `-85.8480`, nhưng KPSS `1.8559`, $p \le 0.01$) $\to$ lấy sai phân bậc 1 đạt dừng hoàn toàn (ADF `-23.0309`, $p = 0.0$; PP `-536.3364`, $p = 0.0$; KPSS `0.0264`, $p \ge 0.10$).
+
+#### 7.2. Chọn bậc trễ VAR & Kết quả kiểm định 12 cặp Granger (`ssr_ftest`)
+Mô hình `VAR(df_granger).select_order(maxlags=15)` cho bậc trễ tối ưu theo `BIC = 9` (`-19.55*`) và `AIC = 15` (`-19.77*`). Chọn **`p_opt = 9`** theo BIC để tránh phình tham số, sau đó kiểm định toàn bộ $m = 12$ cặp có hướng ($X \to Y$) với ngưỡng chuẩn $\alpha = 0.05$ và ngưỡng hiệu chỉnh **Bonferroni** $\alpha_{\text{bonf}} = 0.05 / 12 = 0.00417$:
+
+| Hạng | Nguyên nhân ($X$) $\to$ Kết quả ($Y$) | Lag ($p$) | $F$-stat | $p$-value | $p < 0.05$ | Bonferroni ($p < 0.00417$) | Nhóm quan hệ |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `0` | **`Log_Return` $\to$ `Close_Pos`** | `9` | `24.2963` | `2.04e-41` | `True` | `True` | **Mạnh** (dẫn dắt áp lực đóng cửa) |
+| `1` | **`Log_Return` $\to$ `Volatility`** | `9` | `7.6755` | `2.66e-11` | `True` | `True` | **Mạnh** (*leverage effect & volatility clustering*) |
+| `2` | **`Close_Pos` $\to$ `Volatility`** | `9` | `5.5754` | `1.07e-07` | `True` | `True` | **Mạnh** (áp lực đỉnh/đáy dẫn dắt biến động) |
+| `3` | **`Vol_Change` $\to$ `Volatility`** | `9` | `4.2225` | `1.81e-05` | `True` | `True` | **Mạnh** (*Volume leads Volatility*) |
+| `4` | `Volatility` $\to$ `Close_Pos` | `9` | `2.5499` | `6.37e-03` | `True` | `False` | Yếu (mất ý nghĩa sau Bonferroni) |
+| `5` | `Close_Pos` $\to$ `Log_Return` | `9` | `2.4095` | `1.00e-02` | `True` | `False` | Yếu (mất ý nghĩa sau Bonferroni) |
+| `6` | `Volatility` $\to$ `Log_Return` | `9` | `2.3030` | `1.40e-02` | `True` | `False` | Yếu (mất ý nghĩa sau Bonferroni) |
+| `7` | `Volatility` $\to$ `Vol_Change` | `9` | `1.9699` | `3.86e-02` | `True` | `False` | Yếu (mất ý nghĩa sau Bonferroni) |
+| `8` | `Log_Return` $\not\to$ `Vol_Change` | `9` | `1.2056` | `0.2863` | `False` | `False` | Không có quan hệ Granger |
+| `9` | `Close_Pos` $\not\to$ `Vol_Change` | `9` | `1.1710` | `0.3088` | `False` | `False` | Không có quan hệ Granger |
+| `10` | `Vol_Change` $\not\to$ `Close_Pos` | `9` | `0.7630` | `0.6509` | `False` | `False` | Không có quan hệ Granger |
+| `11` | `Vol_Change` $\not\to$ `Log_Return` | `9` | `0.5503` | `0.8383` | `False` | `False` | Không có quan hệ Granger |
+
+#### 7.3. Thảo luận Đồ thị có hướng & Sự đồng quy với mô hình Random Forest
+- **Node trung tâm `Volatility`:** Trên đồ thị có hướng, `Volatility` nhận cả `3` mũi tên đỏ (*Log_Return*, *Close_Pos*, *Vol_Change*), chứng tỏ biên độ biến động giá có **tính khả dự báo cao** từ các chỉ báo nội tại.
+- **Sự đồng quy với Random Forest:** `Log_Return` (biến mục tiêu ở Chương 6) **không nhận bất kỳ mũi tên đỏ nào** và chỉ nhận tín hiệu yếu từ `Volatility` và `Close_Pos` (mũi tên cam, không qua Bonferroni). Hai kết quả đồng quy về cùng một nhận định: dù dùng đơn biến hay đa biến, `Log_Return` chịu chi phối bởi nhiễu ngẫu nhiên cao, trái ngược hoàn toàn với `Volatility`.
+- **Giới hạn diễn giải:** Các mũi tên phản ánh **nhân quả dự báo tuyến tính theo độ trễ** (*predictive causality*), không đồng nhất với nhân quả vật lý.
+
+---
+
+### Chương 8: Tổng kết Pipeline & Hướng Mở rộng
 
 1. **Lựa chọn kỹ thuật tối ưu đã kiểm chứng:**
    - *Nội suy:* **Linear Interpolation** (`MAE = 0.2835`, `RMSE = 0.9049`) vượt trội đa thức bậc cao trên chuỗi tài chính.
    - *Tính dừng:* **Log + Diff1** (hoặc **Box-Cox + Diff1** với KPSS stat `0.0341`, $p \ge 0.10$).
    - *Phân rã:* **Log-STL** kèm đánh giá **Strict RVR**, chỉ dùng làm công cụ **EDA & Anomaly Detection**, **không** đưa STL toàn chuỗi vào bài toán dự báo tương lai.
    - *Dị thường:* Phối hợp **Isolation Forest đa cửa sổ (`7/30/90`)** và **Autoencoder 1D (`Conv1d`)** để bao quát cả bất thường phân phối thống kê lẫn bất thường hình thái chuyển pha.
+   - *Nhân quả đa biến (`[Nâng cao]`):* Kiểm định **Granger Causality** (`VAR p = 9` + Bonferroni) xác nhận `Volatility` có tính khả dự báo mạnh từ dòng tiền và lợi suất, trong khi `Log_Return` tiệm cận nhiễu ngẫu nhiên.
 2. **Định hướng mở rộng:** Bổ sung biến ngoại sinh sẵn có (`Volume`, độ biến động thực hiện, chỉ báo kỹ thuật đa tài sản) và cài đặt phân rã nhân quả (STL mở rộng theo từng cửa sổ trượt chỉ nhìn quá khứ) để cải thiện thêm biên độ dự báo.
 
 ---
