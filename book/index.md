@@ -9,7 +9,7 @@
 Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền tảng **thống kê toán học**, **lập luận phân tích phê bình** và **thiết kế pipeline tái sản xuất được**. Cuốn Jupyter Book này trình bày hoàn chỉnh quy trình thực nghiệm cho **Phần (a) — Dữ liệu chuỗi thời gian** trên chuỗi giá cổ phiếu **NVIDIA (`NVDA`)** giai đoạn `2000-01-03` – `2026-11-11`:
 
 1. **EDA Chuỗi thời gian:** Phân tích Time Plot, cấu trúc tự tương quan **ACF/PACF** (`max_lag = 38`, tính PACF bằng đệ quy Durbin-Levinson cho hệ Yule-Walker) và thống kê trượt đa tỉ lệ ($W \in \{7, 30, 90\}$).
-2. **Điền khuyết có kiểm soát:** Tạo khuyết **MCAR** (`50%`), đối chiếu `Forward Fill`, `Linear`, `Quadratic`, `Cubic` và `Cubic Spline` theo `MAE`, `RMSE` cùng kiểm định tự tương quan phần dư **Ljung-Box** ($\text{lag} = 38$).
+2. **Điền khuyết có kiểm soát:** Tạo khuyết **MCAR** (`5%` — thực tế `4.99%`), đối chiếu `Forward Fill`, `Linear`, `Quadratic`, `Cubic` và `Cubic Spline` theo `MAE`, `RMSE` cùng kiểm định tự tương quan phần dư **Ljung-Box** ($\text{lag} = 38$).
 3. **Kiểm định & Biến đổi tính dừng:** Kết hợp bộ ba kiểm định đối nghịch **ADF**, **Phillips-Perron (PP)** và **KPSS** qua các phép biến đổi **Box-Cox**, **Log** và **Sai phân bậc 1**.
 4. **Phân rã chuỗi thời gian:** So sánh phân rã cổ điển (**Additive**, **Multiplicative**) với **STL (LOESS)** (`period = 252`, `seasonal = 9`), phản biện chỉ số RVR bằng **Strict RVR** và chuyển trục phân rã sang thang **Log**.
 5. **Trích xuất đặc trưng (Log-STL):** Mã hóa chu kỳ ($\sin/\cos$ với $T_{\text{tuần}} = 5$, $T_{\text{tháng}} = 12$), cờ ngày lễ Mỹ (`holidays.US()`, `58` phiên) và thống kê trượt (`mean`, `std`, `max`, `min`, `skew`) trên `log_resid`, `log_detrended`, `log_deseasonalized`.
@@ -42,7 +42,7 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 flowchart TD
     A["Tải dữ liệu NVDA qua yfinance (6,756 x 5)"] --> B["Lưu dữ liệu thô: data/raw/timeseries_a/nvda_raw.csv"]
     B --> C["Time Series EDA: Time Plot, ACF/PACF (max_lag=38), Rolling (7, 30, 90)"]
-    C --> D["Tạo khuyết MCAR (50%) & Nội suy: FF, P1, P2, P3, Spline"]
+    C --> D["Tạo khuyết MCAR (5%) & Nội suy: FF, P1, P2, P3, Spline"]
     D --> E["Đánh giá: MAE, RMSE & Ljung-Box (lag=38)"]
     C --> F["Kiểm định tính dừng: ADF, PP, KPSS"]
     F --> G["Biến đổi Box-Cox, Log & Sai phân bậc 1"]
@@ -52,7 +52,7 @@ flowchart TD
     G --> K["Chọn bậc trễ PACF (p=8) & ghép 32 đặc trưng (df_full)"]
     I --> K
     K --> L["Đánh giá Random Forest vs 3 Baselines & loại Data Leakage (No-leak 28 features)"]
-    L --> M["Xuất 33 file CSV kết quả vào data/processed/timeseries_a/"]
+    L --> M["Xuất 34 file CSV kết quả vào data/processed/timeseries_a/"]
 ```
 
 ---
@@ -72,7 +72,7 @@ data-mining/
     │   └── timeseries_a/
     │       └── nvda_raw.csv                   # Dữ liệu thô OHLCV từ biến df
     └── processed/
-        └── timeseries_a/                      # 33 file CSV kết quả từng công đoạn
+        └── timeseries_a/                      # 34 file CSV kết quả từng công đoạn
             ├── se_ff.csv, se_p1.csv, se_p2.csv, se_p3.csv, se_spline.csv          # Điền khuyết & nội suy
             ├── se_box_cox.csv, se_log.csv, box_cox_diff_1.csv, log_diff_1.csv     # Biến đổi tính dừng
             ├── stl_trend.csv, stl_seasional.csv, stl_resid.csv                    # Thành phần phân rã STL
@@ -84,7 +84,8 @@ data-mining/
             ├── df_deseasonal_extract_{7,30,90}.csv                                # Rolling stats trên log_deseasonalized
             ├── anomolies.csv, anomaly_z_score.csv                                 # Dị thường STL 3σ & Z-score
             ├── df_iforest_size_30.csv, df_iforest_all.csv, df_compare.csv         # Kết quả Isolation Forest
-            └── feat_all.csv                                                       # Tập đặc trưng gộp {7,30,90}
+            ├── feat_all.csv                                                       # Tập đặc trưng gộp {7,30,90}
+            └── granger.csv                                                        # Dữ liệu đa biến dừng cho Granger Causality
 ```
 
 ### Nội dung các phần trong Book
