@@ -1,18 +1,17 @@
-# Đồ án Tiền xử lý Dữ liệu (Data Preprocessing) — Chuỗi thời gian (NVDA) & Văn bản (Financial Tweets)
 
-> **Phạm vi:** Phân tích thống kê khám phá (EDA), kiểm định giả thuyết thống kê, thiết kế pipeline tiền xử lý có kiểm soát, trích xuất đặc trưng, phát hiện dị thường và đánh giá định lượng trên mô hình học máy cho cả **Phần (a) — Dữ liệu Chuỗi thời gian (Time Series)** và **Phần (b) — Dữ liệu Văn bản (Text Data)**.
+# Đồ án Tiền xử lý Dữ liệu (Data Preprocessing) — Chuỗi thời gian (NVDA) & Văn bản (Financial Tweets)
 
 ---
 
 ## 1. Thông tin Sinh viên
 
-| Thông tin | Chi tiết |
-| :--- | :--- |
-| **Họ và tên** | `Trần Ngọc Quân` |
-| **MSSV** | `24127518` |
-| **Lớp** | `Khai thác dữ liệu và ứng dụng - 24KHMT1` |
-| **Email** | `tnquan2407@clc.fitus.edu.vn` |
-| **Repository GitHub** | [https://github.com/Quanbro07/data-mining](https://github.com/Quanbro07/data-mining) |
+| Thông tin                            | Chi tiết                                                                           |
+| :------------------------------------ | :---------------------------------------------------------------------------------- |
+| **Họ và tên**                | `Trần Ngọc Quân`                                                               |
+| **MSSV**                        | `24127518`                                                                        |
+| **Lớp**                        | `Khai thác dữ liệu và ứng dụng - 24KHMT1`                                   |
+| **Email**                       | `tnquan2407@clc.fitus.edu.vn`                                                     |
+| **Repository GitHub**           | [https://github.com/Quanbro07/data-mining](https://github.com/Quanbro07/data-mining) |
 | **Jupyter Book (GitHub Pages)** | [https://quanbro07.github.io/data-mining/](https://quanbro07.github.io/data-mining/) |
 
 ---
@@ -53,14 +52,14 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 - **Khoảng thời gian:** `2000-01-03` đến `2026-11-11` (`6,756` phiên giao dịch ngày làm việc)
 - **Kích thước dữ liệu thô:** `6,756` dòng × `5` cột (`~316.7 KB`), không có giá trị thiếu tự nhiên (`0` missing), lưu tại `data/raw/a_timeseries/nvda_raw.csv`
 
-| Thuộc tính | Kiểu dữ liệu | Mô tả |
-| :--- | :--- | :--- |
-| `Date` (Index) | `DatetimeIndex` | Ngày giao dịch trên sàn chứng khoán Mỹ (`0` phiên vào T7/CN) |
-| `Close` | `float64` | Giá đóng cửa điều chỉnh (từ `0.089064` đầu năm `2000` lên vượt `186` cuối `2026`) |
-| `High` | `float64` | Giá cao nhất trong phiên |
-| `Low` | `float64` | Giá thấp nhất trong phiên |
-| `Open` | `float64` | Giá mở cửa phiên giao dịch |
-| `Volume` | `int64` | Khối lượng cổ phiếu khớp lệnh |
+| Thuộc tính     | Kiểu dữ liệu   | Mô tả                                                                                                  |
+| :--------------- | :---------------- | :------------------------------------------------------------------------------------------------------- |
+| `Date` (Index) | `DatetimeIndex` | Ngày giao dịch trên sàn chứng khoán Mỹ (`0` phiên vào T7/CN)                                  |
+| `Close`        | `float64`       | Giá đóng cửa điều chỉnh (từ `0.089064` đầu năm `2000` lên vượt `186` cuối `2026`) |
+| `High`         | `float64`       | Giá cao nhất trong phiên                                                                              |
+| `Low`          | `float64`       | Giá thấp nhất trong phiên                                                                            |
+| `Open`         | `float64`       | Giá mở cửa phiên giao dịch                                                                          |
+| `Volume`       | `int64`         | Khối lượng cổ phiếu khớp lệnh                                                                     |
 
 ### 3.2. Phần (b) — Cảm xúc Tweet Tài chính (`Financial Tweets Sentiment`)
 
@@ -69,11 +68,11 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 - **Kích thước dữ liệu thô:** `38,091` dòng × `3` cột (`~6.8 MB` trong bộ nhớ), `0` giá trị thiếu tự nhiên; lưu tại `data/raw/b_text/financial_tweets_sentiment_raw.csv`
 - **Phân bố nhãn cảm xúc:** `1 = Bullish` (`17,368` — `45.60%`), `0 = Neutral` (`12,181` — `31.98%`), `2 = Bearish` (`8,542` — `22.43%`)
 
-| Thuộc tính | Kiểu dữ liệu | Mô tả |
-| :--- | :--- | :--- |
-| `tweet` | `object` (`str`) | Nội dung tweet tài chính thô (chứa `$cashtag`, URL, `@mention`, `#hashtag`, ký tự đặc biệt) |
-| `sentiment` | `int64` | Nhãn cảm xúc (`0`: Neutral, `1`: Bullish, `2`: Bearish) |
-| `url` | `object` (`str`) | Đường dẫn nguồn gốc của tweet / bản tin |
+| Thuộc tính  | Kiểu dữ liệu      | Mô tả                                                                                                     |
+| :------------ | :------------------- | :---------------------------------------------------------------------------------------------------------- |
+| `tweet`     | `object` (`str`) | Nội dung tweet tài chính thô (chứa `$cashtag`, URL, `@mention`, `#hashtag`, ký tự đặc biệt) |
+| `sentiment` | `int64`            | Nhãn cảm xúc (`0`: Neutral, `1`: Bullish, `2`: Bearish)                                            |
+| `url`       | `object` (`str`) | Đường dẫn nguồn gốc của tweet / bản tin                                                             |
 
 ### 3.3. Liên kết tài nguyên ngoài
 
@@ -179,7 +178,7 @@ data-mining/
 1. **Trang mở đầu (`index.md`):** Trình bày thông tin sinh viên, mục tiêu đồ án, đặc tả dữ liệu cho cả Phần (a) và Phần (b), sơ đồ kiến trúc pipeline, tổ chức dữ liệu và hướng dẫn tái lập thực nghiệm.
 2. **[Phần (a): Tiền xử lý Chuỗi thời gian (03\_temporal\_preprocessing.ipynb)](https://www.google.com/search?q=03_temporal_preprocessing.ipynb):** Notebook thực thi sạch toàn bộ pipeline EDA, kiểm định thống kê, mô hình `TimeSeriesAutoEncoder` (PyTorch), `RandomForestRegressor`, `[Nâng cao]` phân tích nhân quả **Granger Causality** và xuất CSV tự động.
 3. **[Phần (b): Tiền xử lý Dữ liệu Văn bản (06\_text\_preprocessing.ipynb)](https://www.google.com/search?q=06_text_preprocessing.ipynb):** Notebook thực thi sạch toàn bộ pipeline Text EDA, chuẩn hóa 6 bước, tokenization, stop words + MI, stemming/lemmatization, vector hóa BoW/TF-IDF/Word2Vec, `all-MiniLM-L6-v2` và xuất dữ liệu tự động.
-4. **[Báo cáo Phân tích So sánh & Thảo luận (`report.md`)](report.md):** Tổng hợp đầy đủ các bảng số liệu thực nghiệm, đối chiếu định lượng và nhận xét phê bình ở từng công đoạn cho cả Phần (a) và Phần (b).
+4. **[Báo cáo Phân tích So sánh &amp; Thảo luận (`report.md`)](report.md):** Tổng hợp đầy đủ các bảng số liệu thực nghiệm, đối chiếu định lượng và nhận xét phê bình ở từng công đoạn cho cả Phần (a) và Phần (b).
 
 ---
 
