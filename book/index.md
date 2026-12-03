@@ -11,7 +11,7 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 ### Phần (a) — Dữ liệu Chuỗi thời gian (`NVDA`, `2000-01-03` – `2026-11-11`)
 1. **EDA Chuỗi thời gian:** Phân tích Time Plot, cấu trúc tự tương quan **ACF/PACF** (`max_lag = 38`, tính PACF bằng đệ quy Durbin-Levinson cho hệ Yule-Walker) và thống kê trượt đa tỉ lệ ($W \in \{7, 30, 90\}$).
 2. **Điền khuyết có kiểm soát:** Tạo khuyết **MCAR** (`5%` — thực tế `4.99%`), đối chiếu `Forward Fill`, `Linear`, `Quadratic`, `Cubic` và `Cubic Spline` theo `MAE`, `RMSE` cùng kiểm định tự tương quan phần dư **Ljung-Box** ($\text{lag} = 38$).
-3. **Kiểm định & Biến đổi tính dừng:** Kết hợp bộ ba kiểm định đối nghịch **ADF**, **Phillips-Perron (PP)** và **KPSS** qua các phép biến đổi **Box-Cox**, **Log** và **Sai phân bậc 1**.
+3. **Kiểm định & Biến đổi tính dừng:** Kết hợp bộ ba kiểm định đối nghịch **ADF**, **Phillips-Perron (PP)** và **KPSS** qua các phép biến đổi **Box-Cox**, **Log** và **Sai phân bậc 1 & 2**.
 4. **Phân rã chuỗi thời gian:** So sánh phân rã cổ điển (**Additive**, **Multiplicative**) với **STL (LOESS)** (`period = 252`, `seasonal = 9`), phản biện chỉ số RVR bằng **Strict RVR** và chuyển trục phân rã sang thang **Log**.
 5. **Trích xuất đặc trưng (Log-STL):** Mã hóa chu kỳ ($\sin/\cos$ với $T_{\text{tuần}} = 5$, $T_{\text{tháng}} = 12$), cờ ngày lễ Mỹ (`holidays.US()`, `58` phiên) và thống kê trượt (`mean`, `std`, `max`, `min`, `skew`) trên `log_resid`, `log_detrended`, `log_deseasonalized`.
 6. **Phát hiện dị thường đa góc nhìn:** Đối chiếu 4 kỹ thuật — **STL $3\sigma$** (`248` điểm), **Z-score** (`324` điểm), **Isolation Forest** đơn (`68` điểm) vs đa tỉ lệ (`67` điểm, đồng thuận `99.21%`) và mạng tích chập **Autoencoder 1D** (PyTorch `Conv1d`, cửa sổ trượt `30` ngày).
@@ -40,7 +40,7 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 | Thuộc tính | Kiểu dữ liệu | Mô tả |
 | :--- | :--- | :--- |
 | `Date` (Index) | `DatetimeIndex` | Ngày giao dịch trên sàn chứng khoán Mỹ (`0` phiên vào T7/CN) |
-| `Close` | `float64` | Giá đóng cửa điều chỉnh (từ `0.089206` đầu năm `2000` lên vượt `186` cuối `2026`) |
+| `Close` | `float64` | Giá đóng cửa điều chỉnh (từ `0.089064` đầu năm `2000` lên vượt `186` cuối `2026`) |
 | `High` | `float64` | Giá cao nhất trong phiên |
 | `Low` | `float64` | Giá thấp nhất trong phiên |
 | `Open` | `float64` | Giá mở cửa phiên giao dịch |
@@ -49,7 +49,7 @@ Tiền xử lý dữ liệu là một quy trình kỹ thuật đòi hỏi nền 
 ### 2.2. Phần (b) — Cảm xúc Tweet Tài chính (`Financial Tweets Sentiment`)
 - **Tên tập dữ liệu:** `TimKoornstra/financial-tweets-sentiment` (`split="train"`)
 - **Nguồn thu thập:** [HuggingFace Datasets — TimKoornstra/financial-tweets-sentiment](https://huggingface.co/datasets/TimKoornstra/financial-tweets-sentiment)
-- **Kích thước dữ liệu thô:** `38,091` dòng × `3` cột (`~6.8 MB` trong bộ nhớ), `0` giá trị thiếu tự nhiên; lưu tại `data/raw/text_b/financial_tweets_sentiment_raw.csv`
+- **Kích thước dữ liệu thô:** `38,091` dòng × `3` cột (`~6.8 MB` trong bộ nhớ), `0` giá trị thiếu tự nhiên; lưu tại `data/raw/b_text/financial_tweets_sentiment_raw.csv`
 - **Phân bố nhãn cảm xúc:** `1 = Bullish` (`17,368` — `45.60%`), `0 = Neutral` (`12,181` — `31.98%`), `2 = Bearish` (`8,542` — `22.43%`)
 
 | Thuộc tính | Kiểu dữ liệu | Mô tả |
@@ -71,7 +71,7 @@ flowchart TD
     C --> D["Tạo khuyết MCAR (5%) & Nội suy: FF, P1, P2, P3, Spline"]
     D --> E["Đánh giá: MAE, RMSE & Ljung-Box (lag=38)"]
     C --> F["Kiểm định tính dừng: ADF, PP, KPSS"]
-    F --> G["Biến đổi Box-Cox, Log & Sai phân bậc 1"]
+    F --> G["Biến đổi Box-Cox, Log & Sai phân bậc 1 & 2"]
     G --> H["Phân rã: Additive, Multiplicative & STL (period=252) + Strict RVR"]
     H --> I["Trích xuất đặc trưng Log-STL: Sin/Cos (T=5, T=12), US Holidays (58), Rolling (7, 30, 90)"]
     I --> J["Phát hiện dị thường: STL 3-Sigma, Z-score, Isolation Forest, Autoencoder 1D (Conv1d)"]
@@ -87,7 +87,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    T1["Tải TimKoornstra/financial-tweets-sentiment (38,091 x 3)"] --> T2["Lưu thô: data/raw/text_b/financial_tweets_sentiment_raw.csv"]
+    T1["Tải TimKoornstra/financial-tweets-sentiment (38,091 x 3)"] --> T2["Lưu thô: data/raw/b_text/financial_tweets_sentiment_raw.csv"]
     T2 --> T3["Text EDA: Độ dài, Mann-Whitney U + Bonferroni, Word Cloud, TTR/STTR, Zipf OLS"]
     T3 --> T4["Chuẩn hóa 6 bước (giữ $cashtag, %, q1-q4) -> 38,079 tweets hợp lệ"]
     T4 --> T5["Chia Train/Test phân tầng 80/20 (30,463 / 7,616)"]
@@ -96,7 +96,7 @@ flowchart TD
     T7 --> T8["Stemming & Lemmatization (Porter, Snowball, WordNet POS) + 5-Fold CV LR"]
     T8 --> T9["Vector hóa: BoW (1-3g), TF-IDF (1-3g), Word2Vec Skip-gram (d=100) + t-SNE"]
     T5 --> T10["Nâng cao: all-MiniLM-L6-v2 (384-d) vs TF-IDF trên K-Means & LinearSVC"]
-    T9 --> T11["Xuất dữ liệu, 12 bảng CSV & embeddings vào data/processed/text_b/"]
+    T9 --> T11["Xuất 15 file CSV (3 dữ liệu + 12 báo cáo) & 2 embeddings (.npz) vào data/processed/b_text/"]
     T10 --> T11
 ```
 
@@ -120,7 +120,7 @@ data-mining/
     ├── raw/
     │   ├── a_timeseries/
     │   │   └── nvda_raw.csv                   # Dữ liệu thô OHLCV NVDA (6,756 × 5)
-    │   └── text_b/
+    │   └── b_text/
     │       └── financial_tweets_sentiment_raw.csv  # Dữ liệu thô Financial Tweets (38,091 × 3)
     └── processed/
         ├── a_timeseries/                      # 36 file CSV kết quả từng công đoạn Phần (a)
@@ -137,14 +137,14 @@ data-mining/
         │   ├── df_iforest_size_30.csv, df_iforest_all.csv, df_compare.csv
         │   ├── feat_all.csv, df_model_full.csv
         │   └── granger.csv
-        └── text_b/                            # Dữ liệu sau xử lý, 12 CSV tổng hợp & embeddings Phần (b)
-            ├── train_clean.csv, test_clean.csv, tweets_normalized_all.csv
-            ├── eda_length_stats.csv, eda_mannwhitney_tests.csv
-            ├── eda_lexical_richness.csv, eda_zipf_summary.csv
-            ├── norm_pipeline_stats.csv, tokenization_comparison.csv
-            ├── stopwords_mi_nb_comparison.csv, stemming_lemmatization_comparison.csv
-            ├── vectorization_feature_space_comparison.csv, minilm_kmeans_comparison.csv
-            ├── minilm_svc_comparison.csv, text_b_summary.csv
+        └── b_text/                            # 17 file: 3 CSV dữ liệu, 12 CSV báo cáo & 2 embeddings Phần (b)
+            ├── tweets_cleaned_full.csv, tweets_train_processed.csv, tweets_test_processed.csv
+            ├── eda_mannwhitney_u.csv, eda_top50_words.csv
+            ├── eda_ttr_sttr.csv, eda_zipf.csv
+            ├── normalization_pipeline_report.csv, tokenization_comparison.csv
+            ├── stopwords_mi_nb_report.csv, word_mutual_information.csv, stemming_lemmatization_cv.csv
+            ├── vectorization_feature_space.csv, kmeans_silhouette_comparison.csv
+            ├── linear_svm_comparison.csv
             └── word2vec_train_embeddings.npz, minilm_l6_v2_embeddings.npz
 ```
 

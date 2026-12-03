@@ -1,8 +1,5 @@
 # Đồ án Tiền xử lý Dữ liệu (Data Preprocessing) — Chuỗi thời gian (NVDA) & Văn bản (Financial Tweets)
 
-> **Môn học:** Khai phá dữ liệu (Data Mining) — Bộ môn Khoa học Máy tính, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM
-> **Phạm vi:** Thực hành hoàn chỉnh quy trình khám phá (EDA), kiểm định giả thuyết thống kê, thiết kế pipeline tiền xử lý có kiểm soát, trích xuất đặc trưng và đánh giá định lượng trên mô hình học máy cho cả **Phần (a) — Dữ liệu Chuỗi thời gian (Time Series)** và **Phần (b) — Dữ liệu Văn bản (Text Data)**.
-
 ---
 
 ## 1. Thông tin Sinh viên
@@ -12,7 +9,7 @@
 | **Họ và tên**                | `Trần Ngọc Quân`                             |
 | **MSSV**                        | `24127518`                                      |
 | **Lớp**                        | `Khai thác dữ liệu và ứng dụng - 24KHMT1` |
-| **Email liên hệ**             | `tnquan2407@clc.fitus.edu.vn`                   |
+| **Email**                       | `tnquan2407@clc.fitus.edu.vn`                   |
 | **Repository GitHub**           | `https://github.com/Quanbro07/data-mining`      |
 | **Jupyter Book (GitHub Pages)** | `https://quanbro07.github.io/data-mining/`      |
 
@@ -26,10 +23,10 @@ Repository này xây dựng một **Jupyter Book** hoàn chỉnh gồm hai phầ
 
 1. **EDA chuyên sâu:** Time Plot, **ACF/PACF** tự cài đặt qua Durbin-Levinson (`max_lag = 38`), thống kê trượt đa tỉ lệ ($W \in \{7, 30, 90\}$).
 2. **Điền khuyết MCAR (`5%`) & Ljung-Box:** So sánh `Forward Fill`, nội suy đa thức bậc 1–3 (`Linear`, `Quadratic`, `Cubic`) và `Cubic Spline` theo `MAE`, `RMSE` và kiểm định Ljung-Box ($\text{lag} = 38$).
-3. **Kiểm định & Biến đổi tính dừng:** Bộ ba kiểm định **ADF**, **Phillips-Perron (PP)** và **KPSS** qua 5 trạng thái (`Close`, `Box-Cox`, `Log`, `Box-Cox + Diff1`, `Log + Diff1`).
+3. **Kiểm định & Biến đổi tính dừng:** Bộ ba kiểm định **ADF**, **Phillips-Perron (PP)** và **KPSS** qua 7 trạng thái (`Close`, `Box-Cox`, `Log`, `Box-Cox + Diff1/Diff2`, `Log + Diff1/Diff2`).
 4. **Phân rã chuỗi & Strict RVR:** Đối chiếu **Additive**, **Multiplicative** và **STL (LOESS)** (`period = 252`, `seasonal = 9`) trên thang **Log**.
 5. **Trích xuất đặc trưng & Phát hiện dị thường:** Mã hóa chu kỳ ($\sin/\cos$), cờ ngày lễ Mỹ (`holidays.US()`, `58` phiên), rolling stats; đối chiếu **4 phương pháp phát hiện dị thường** (STL $3\sigma$, Z-score, Isolation Forest đơn/đa tỉ lệ, **Autoencoder 1D** PyTorch `Conv1d`).
-6. **Đánh giá định lượng & Audit Data Leakage:** `RandomForestRegressor` (PACF `p = 8`, `32` đặc trưng) vs 3 baseline; loại bỏ *look-ahead bias* của STL để thiết lập mô hình **No-leak** (`28` đặc trưng nhân quả, giảm `97.32%` MAE so với Raw Price, `DirAcc = 51.84%`).
+6. **Đánh giá định lượng & Audit Data Leakage:** `RandomForestRegressor` (PACF `p = 8`, `32` đặc trưng) vs 3 baseline; loại bỏ *look-ahead bias* của STL để thiết lập mô hình **No-leak** (`28` đặc trưng nhân quả, giảm `97.32%` MAE so với Raw Price, `DirAcc = 51.91%`).
 7. **`[Nâng cao]` Phân tích nhân quả Granger (Granger Causality):** Hệ `4` biến đa biến dừng (`Log_Return`, `Volatility`, `Vol_Change`, `Close_Pos`), chọn độ trễ `p = 9` theo BIC (`VAR`), kiểm định `12` cặp có hướng + hiệu chỉnh **Bonferroni** ($\alpha_{\text{bonf}} = 0.00417$) và trực quan hóa đồ thị có hướng (`Volatility` nhận `3` mũi tên mạnh; `Log_Return` không nhận mũi tên mạnh nào).
 
 ### Phần (b) — Dữ liệu Văn bản (`Financial Tweets Sentiment`, `38,091` tweets)
@@ -61,7 +58,7 @@ Repository này xây dựng một **Jupyter Book** hoàn chỉnh gồm hai phầ
 ### 3.2. Phần (b) — Cảm xúc Tweet Tài chính (`Financial Tweets Sentiment`)
 
 - **Nguồn:** `TimKoornstra/financial-tweets-sentiment` (`split="train"`) tải trực tiếp qua thư viện `datasets`.
-- **Kích thước & Chất lượng:** `38,091` dòng × `3` cột (`~6.8 MB` trong bộ nhớ), `0` giá trị thiếu tự nhiên, lưu tại `data/raw/text_b/financial_tweets_sentiment_raw.csv`.
+- **Kích thước & Chất lượng:** `38,091` dòng × `3` cột (`~6.8 MB` trong bộ nhớ), `0` giá trị thiếu tự nhiên, lưu tại `data/raw/b_text/financial_tweets_sentiment_raw.csv`.
 - **Phân bố nhãn:** `1 = Bullish` (`17,368` — `45.60%`), `0 = Neutral` (`12,181` — `31.98%`), `2 = Bearish` (`8,542` — `22.43%`).
 
 | Thuộc tính  | Kiểu dữ liệu      | Mô tả                                                                          |
@@ -97,7 +94,7 @@ data-mining/
     ├── raw/
     │   ├── a_timeseries/
     │   │   └── nvda_raw.csv                   # Dữ liệu thô OHLCV NVDA (6,756 × 5)
-    │   └── text_b/
+    │   └── b_text/
     │       └── financial_tweets_sentiment_raw.csv  # Dữ liệu thô Financial Tweets (38,091 × 3)
     └── processed/
         ├── a_timeseries/                      # 36 file CSV kết quả từng giai đoạn Phần (a)
@@ -114,14 +111,14 @@ data-mining/
         │   ├── df_iforest_size_30.csv, df_iforest_all.csv, df_compare.csv
         │   ├── feat_all.csv, df_model_full.csv
         │   └── granger.csv
-        └── text_b/                            # Dữ liệu sau xử lý, 12 CSV tổng hợp & embeddings Phần (b)
-            ├── train_clean.csv, test_clean.csv, tweets_normalized_all.csv
-            ├── eda_length_stats.csv, eda_mannwhitney_tests.csv
-            ├── eda_lexical_richness.csv, eda_zipf_summary.csv
-            ├── norm_pipeline_stats.csv, tokenization_comparison.csv
-            ├── stopwords_mi_nb_comparison.csv, stemming_lemmatization_comparison.csv
-            ├── vectorization_feature_space_comparison.csv, minilm_kmeans_comparison.csv
-            ├── minilm_svc_comparison.csv, text_b_summary.csv
+        └── b_text/                            # 17 file: 3 CSV dữ liệu, 12 CSV báo cáo & 2 embeddings Phần (b)
+            ├── tweets_cleaned_full.csv, tweets_train_processed.csv, tweets_test_processed.csv
+            ├── eda_mannwhitney_u.csv, eda_top50_words.csv
+            ├── eda_ttr_sttr.csv, eda_zipf.csv
+            ├── normalization_pipeline_report.csv, tokenization_comparison.csv
+            ├── stopwords_mi_nb_report.csv, word_mutual_information.csv, stemming_lemmatization_cv.csv
+            ├── vectorization_feature_space.csv, kmeans_silhouette_comparison.csv
+            ├── linear_svm_comparison.csv
             └── word2vec_train_embeddings.npz, minilm_l6_v2_embeddings.npz
 ```
 
@@ -158,6 +155,13 @@ pip install -r requirements.txt
    - `datasets` tải `TimKoornstra/financial-tweets-sentiment`, `nltk` tải tài nguyên (`punkt`, `stopwords`, `wordnet`, `averaged_perceptron_tagger`) và `sentence-transformers` tải `all-MiniLM-L6-v2` cho Phần (b).
 3. Chạy **Run All** từ cell đầu đến cell cuối ở mỗi notebook để tái tạo toàn bộ biểu đồ, kiểm định, kết quả huấn luyện và tự động xuất dữ liệu vào `data/raw/` và `data/processed/`.
 
+#### (Tùy chọn) Tải sẵn bộ dữ liệu từ Hugging Face
+
+Nếu chỉ muốn kiểm tra trực tiếp dữ liệu trong `data/raw/` và `data/processed/` mà không cần chạy lại các notebook, đứng tại thư mục gốc của dự án và chạy [load_dataset.py](load_dataset.py):
+
+```bash
+python load_dataset.py
+```
 ### Bước 3: Build & Xem trước Jupyter Book (MyST / `book/myst.yml`)
 
 Dự án sử dụng **Jupyter Book 2 (`jupyter-book==2.1.7`)** cấu hình qua [book/myst.yml](book/myst.yml):

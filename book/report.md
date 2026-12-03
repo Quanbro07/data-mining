@@ -13,7 +13,7 @@ Báo cáo này tổng hợp số liệu thực nghiệm, kiểm định giả th
 ### Chương 1: Phân tích Khám phá Chuỗi thời gian (Time Series EDA)
 
 #### 1.1. Nhận diện trực quan qua Time Plot
-- **Xu hướng (*Trend*):** Cả 4 chuỗi giá (`Close`, `High`, `Low`, `Open`) tăng trưởng phi tuyến dạng tiệm cận hàm mũ, từ mức `0.089206` USD (`2000-01-03`) lên vượt `186` USD cuối năm `2026` (`186.64` USD ngày `2026-11-06`, `173.73` USD ngày `2026-11-11`).
+- **Xu hướng (*Trend*):** Cả 4 chuỗi giá (`Close`, `High`, `Low`, `Open`) tăng trưởng phi tuyến dạng tiệm cận hàm mũ, từ mức `0.089064` USD (`2000-01-03`) lên vượt `186` USD cuối năm `2026` (`186.34` USD ngày `2026-11-06`, `173.45` USD ngày `2026-11-11`).
 - **Tính mùa vụ (*Seasonality*):** Không bộc lộ chu kỳ lặp lại cố định rõ ràng bằng mắt thường; biến động chịu chi phối bởi chu kỳ bán dẫn/AI và điều kiện vĩ mô.
 - **Nhiễu (*Noise*):** Dao động hàng ngày khuếch đại mạnh ở vùng thị giá cao sau năm `2020`; riêng chuỗi `Volume` chịu chi phối bởi nhiễu với nhiều đột biến thanh khoản bất thường.
 
@@ -24,7 +24,7 @@ $$\text{max\_lag} = \left\lfloor \min\left(10 \log_{10} n, \; \frac{n}{5}\right)
 
 Khoảng tin cậy 95% kiểm định nhiễu trắng là $\pm \frac{1.96}{\sqrt{6756}} \approx \pm 0.0238$.
 - **ACF:** Suy giảm rất chậm và neo gần mức $1.0$ qua suốt `38` độ trễ, phản ánh ký ức dài hạn và sự hiện diện của xu hướng mạnh.
-- **PACF (giải Yule-Walker bằng đệ quy Durbin-Levinson):** Có một đỉnh nhọn duy nhất $\phi_{11} \approx 1.0$ tại $\text{lag} = 1$, sau đó cắt cụt ngay về xấp xỉ $0$ trong vùng tin cậy $95\%$ từ $\text{lag} \ge 2$.
+- **PACF (giải Yule-Walker bằng đệ quy Durbin-Levinson):** Có một đỉnh nhọn duy nhất $\phi_{11} \approx 1.0$ tại $\text{lag} = 1$, sau đó giảm đột ngột về gần $0$ (dù vẫn còn `17/37` lag từ $\text{lag} \ge 2$ vượt nhẹ dải tin cậy $95\%$ do cỡ mẫu lớn và phương sai thay đổi).
 - **Kết luận:** Hình thái này khẳng định chuỗi giá `Close` tuân theo quá trình **Random Walk** bậc 1 ($AR(1)$), hàm ý $Y_t$ bị chi phối chủ yếu bởi $Y_{t-1}$ và nhiễu ngẫu nhiên.
 
 #### 1.3. Thống kê trượt đa tỉ lệ (Rolling Mean & Std, $W \in \{7, 30, 90\}$)
@@ -40,11 +40,11 @@ Hàm `fault_injection` (`np.random.seed(42)`, tham số mặc định `missing_r
 
 | Phương pháp | MAE | RMSE | Ljung-Box Full Series ($Q$ / $p$-value) | Ljung-Box trên `missing_indices` ($Q$ / $p$-value) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Forward Fill** | `0.4313` | `1.4083` | `293.3371` (`3.52e-41`) | `37.5859` (`0.488448`) |
-| **Linear Interpolation** ($P_1$) | `0.2835` | `0.9049` | `380.4200` (`4.53e-58`) | `21.7655` (`0.983952`) |
-| **Quadratic Interpolation** ($P_2$) | `0.3568` | `1.1064` | `339.8058` (`3.96e-50`) | `28.9692` (`0.853933`) |
-| **Cubic Interpolation** ($P_3$) | `0.3626` | `1.1153` | `343.2773` (`8.37e-51`) | `28.7954` (`0.859349`) |
-| **Cubic Spline** (từng đoạn bậc 3) | `0.5341` | `1.2416` | `134.2491` (`1.14e-12`) | `32.6077` (`0.716672`) |
+| **Forward Fill** | `0.4313` | `1.4083` | `293.3367` (`3.52e-41`) | `221.9410` (`7.75e-28`) |
+| **Linear Interpolation** ($P_1$) | `0.2835` | `0.9049` | `380.4187` (`4.53e-58`) | `184.0586` (`4.67e-21`) |
+| **Quadratic Interpolation** ($P_2$) | `0.3568` | `1.1064` | `339.8011` (`3.97e-50`) | `233.6753` (`5.50e-30`) |
+| **Cubic Interpolation** ($P_3$) | `0.3626` | `1.1153` | `343.2727` (`8.39e-51`) | `227.0953` (`8.87e-29`) |
+| **Cubic Spline** (từng đoạn bậc 3) | `0.5341` | `1.2416` | `132.6166` (`2.08e-12`) | `120.0836` (`1.91e-10`) |
 
 > [!NOTE]
 > **Nhận xét phê bình về phép đo & hành vi nội suy:**
@@ -52,9 +52,9 @@ Hàm `fault_injection` (`np.random.seed(42)`, tham số mặc định `missing_r
 > 2. **Nghịch lý đa thức bậc cao & Cubic Spline:** $P_2$ (`0.3568`), $P_3$ (`0.3626`) và đặc biệt **Cubic Spline có MAE tệ nhất (`0.5341`)** do việc ép liên tục đạo hàm bậc 1, 2 qua các điểm biến động gắt dễ gây vọt lố (*overshoot* / hiện tượng Runge) trên chuỗi Random Walk.
 > 3. **Forward Fill có RMSE tệ nhất (`1.4083`):** Giả định giữ nguyên giá cũ gây sai số lớn cục bộ khi giá đổi xu hướng mạnh.
 
-#### 2.2. Thảo luận phê bình về "Ảo giác thống kê" của Ljung-Box
-- **Trên toàn bộ chuỗi phần dư (`df_close_series - se_imputed`):** Cả 5 phương pháp đều có $p \ll 0.05$ (bác bỏ $H_0$), trong đó `Cubic Spline` có $Q = 134.25$ nhỏ nhất và `Linear` có $Q = 380.42$. Nguyên nhân là `95%` điểm không khuyết có phần dư bằng `0` xen kẽ các điểm nội suy tạo ra cấu trúc phụ thuộc giả tạo.
-- **Trên tập chỉ mục rời rạc (`missing_indices`):** Cả 5 phương pháp đều cho $p \in [0.4884, 0.9840] > 0.05$ (không bác bỏ $H_0$). Tuy nhiên, vì `missing_indices` rút ngẫu nhiên không giữ trục thời gian đều, cấu trúc tự tương quan bị phá vỡ, gây **ảo giác thống kê** rằng phần dư là nhiễu trắng độc lập.
+#### 2.2. Thảo luận phê bình về giới hạn của kiểm định Ljung-Box trong bài toán nội suy
+- **Trên toàn bộ chuỗi phần dư (`df_close_series - se_imputed`):** Cả 5 phương pháp đều có $p \ll 0.05$ (bác bỏ $H_0$), trong đó `Cubic Spline` có $Q = 132.62$ nhỏ nhất và `Linear` có $Q = 380.42$. Nguyên nhân là `95%` điểm không khuyết có phần dư bằng `0` (*zero-inflation*) xen kẽ các điểm nội suy tạo ra cấu trúc phụ thuộc giả tạo.
+- **Trên tập chỉ mục đã sắp xếp (`missing_indices`):** Dù chỉ xét `5%` điểm khuyết, cả 5 phương pháp vẫn đều bác bỏ $H_0$ với $p < 10^{-9} \ll 0.05$ do tồn tại các cụm khuyết liên tiếp ($\ge 2$ ngày) và sai số mang tính hệ thống theo xu hướng/chu kỳ biến động. Tuy nhiên, vì tập `missing_indices` bị đứt gãy trục thời gian và mất tính cách đều, kiểm định Ljung-Box vi phạm giả định nền tảng và không phù hợp làm tiêu chuẩn đánh giá độc lập cho bài toán nội suy.
 
 ---
 
@@ -69,8 +69,10 @@ Pipeline kết hợp cặp kiểm định đối lập giả thuyết để trá
 | **Chuỗi gốc (`Close`)** | `1.5361` (`0.9977`) | `1.2053` (`0.9960`) | `5.1545` (`0.0100`*) | **Không dừng** |
 | **Box-Cox** | `-0.9116` (`0.7841`) | `-1.1496` (`0.6949`) | `11.3222` (`0.0100`*) | **Không dừng** |
 | **Logarit (`np.log`)** | `0.5368` (`0.9860`) | `0.4107` (`0.9819`) | `10.8874` (`0.0100`*) | **Không dừng** |
-| **Box-Cox + Sai phân bậc 1** | `-14.0146` (`3.66e-26`) | `-80.4042` (`0.0`) | `0.0341` (`0.1000`*) | **Đạt tính dừng** |
+| **Box-Cox + Sai phân bậc 1** | `-14.0146` (`3.66e-26`) | `-80.4043` (`0.0`) | `0.0341` (`0.1000`*) | **Đạt tính dừng** |
+| **Box-Cox + Sai phân bậc 2** | `-22.6647` (`0.0`) | `-485.8624` (`0.0`) | `0.0154` (`0.1000`*) | **Đạt tính dừng (sai phân thừa)** |
 | **Log + Sai phân bậc 1** | `-14.1581` (`2.10e-26`) | `-82.8034` (`0.0`) | `0.2109` (`0.1000`*) | **Đạt tính dừng** |
+| **Log + Sai phân bậc 2** | `-22.6956` (`0.0`) | `-509.2579` (`0.0`) | `0.0098` (`0.1000`*) | **Đạt tính dừng (sai phân thừa)** |
 
 *(Ghi chú `*`: `statsmodels.tsa.stattools.kpss` giới hạn bảng tra nội suy $p$-value trong đoạn `[0.01, 0.10]`, nên `0.0100` biểu thị $p \le 0.01$ và `0.1000` biểu thị $p \ge 0.10$.)*
 
@@ -126,7 +128,7 @@ Cả 3 phương pháp đều cho thấy cùng bản chất: khi loại bỏ Tren
 | **1. STL $3\sigma$** | `stl_resid` (thang gốc), $\lvert \text{resid} - \mu \rvert > 3\sigma$ | `248` | `2023-10-19` – `2026-11-11` (`208` điểm từ `2024`) | Thiên lệch nặng về vùng giá tuyệt đối cao |
 | **2. Z-score** | `deseasonalized` (còn xu hướng), $\lvert Z \rvert > 3$ | `324` | Cụm dày đặc cuối đuôi (`2025-07-24` trở đi, $Z \in [3.07, 3.21]$) | Bỏ sót sụt giảm `2022` và tăng sốc `2024` vì còn `Trend` và $\mu, \sigma$ toàn cục bị 2000–2020 kéo thấp |
 | **3. Isolation Forest** | Rolling stats trên `log_detrended` (`contamination=0.01`, `300` cây): đơn (`W=30`) vs đa tỉ lệ (`W={7,30,90}`, `feat_all`) | `68` (`W=30`) / `67` (`All`) | Giai đoạn `2000–2002` (sụp đổ Dot-com) + cú sụt `2004` (`All`) | Đồng thuận `99.21%` (`6,614/6,667` phiên, khác `53`); bắt tốt biến động tương đối (%) của rìa phân phối |
-| **4. Autoencoder 1D** | `StandardScaler(log_detrended)`, `sliding_window_view` (`W=30`, `Conv1d` `1->32->16->32->1`, `100` epochs, ngưỡng quantile `0.99`) | Top `1%` (`> q0.99`) | 4 pha chuyển trạng thái gãy góc: đầu `2000`, chữ V đầu `2001`, gãy `02–03/2002`, hồi phục `2002–2003` | Nhạy với đứt gãy hình thái quỹ đạo nhưng **không đánh dấu đỉnh 2002 (`~0.53`)** |
+| **4. Autoencoder 1D** | `StandardScaler(log_detrended)`, `sliding_window_view` (`W=30`, `Conv1d` `1->32->16->32->1`, `100` epochs, ngưỡng quantile `0.99`) | `68` điểm (`> q0.99 = 0.2999`) | 4 pha chuyển trạng thái gãy góc: đầu `2000`, chữ V đầu `2001`, gãy `02–03/2002`, hồi phục `2002–2003` | Nhạy với đứt gãy hình thái quỹ đạo nhưng **không đánh dấu đỉnh 2002 (`~0.53`)** |
 
 **Phân tích chuyên sâu sự bổ trợ giữa Isolation Forest và Autoencoder 1D:**
 - Tại sao **Isolation Forest** chỉ bắt năm `2000–2002`? Vì trên thang `log_detrended`, độ biến động tương đối (%) thời kỳ vỡ bong bóng Dot-com (rơi >85% từ đỉnh, rung lắc mạnh vùng đáy `0.07–0.12`) lớn hơn nhiều so với biến động % giai đoạn `2025–2026`. Khi nâng từ đơn cửa sổ `30` (bị dải kéo đuôi do 29/30 ngày chồng lấn) lên **đa tỉ lệ `{7, 30, 90}`**, cửa sổ `7` giúp cắt gọn vệt kéo đuôi và bắt chính xác thêm cú đảo chiều chữ V cuối `2000` – đầu `2001` cùng điểm sụt đột ngột năm `2004`, trong khi cửa sổ `90` neo bối cảnh trung hạn.
@@ -143,16 +145,16 @@ Từ biểu đồ PACF trên chuỗi dừng `log_diff_1` (`n = 6,755`, `max_lag 
 
 | Mô hình (Random Forest / Baseline) | Cấu hình đặc trưng | MAE | RMSE | Directional Accuracy | Đánh giá tính hợp lệ |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **1. Baseline Raw Price** | `8` lag giá thô chưa làm dừng | `75.1553` | `103.1630` | `46.74%` | Mất hoàn toàn khả năng ngoại suy ngoài dải giá train |
-| **2. Baseline Naive** | $\hat{P}_{t+1} = P_t$ | `2.0153` | `3.1927` | `N/A` | Điểm chuẩn của quá trình Random Walk |
-| **3. Baseline Return-only** | `1` lag `diff` giá đóng cửa | `2.0220` | `3.1937` | `49.44%` | Đã làm dừng nhưng dự báo hướng gần ngẫu nhiên |
-| **4. Full Pipeline + STL (Leak)** | Toàn bộ `32` đặc trưng (gồm 4 cột STL) | `1.9943` | `3.1682` | `54.84%` | **Bị look-ahead bias** do STL lọc hai phía `[-t, +t]` |
-| **5. Tiền xử lý chuẩn — No-leak** | **`28` đặc trưng thuần quá khứ** | **`2.0141`** | **`3.1921`** | **`51.84%`** | **Mô hình nhân quả hợp lệ cuối cùng** |
+| **1. Baseline Raw Price** | `8` lag giá thô chưa làm dừng | `75.0354` | `102.9983` | `46.74%` | Mất hoàn toàn khả năng ngoại suy ngoài dải giá train |
+| **2. Baseline Naive** | $\hat{P}_{t+1} = P_t$ | `2.0121` | `3.1877` | `N/A` | Điểm chuẩn của quá trình Random Walk |
+| **3. Baseline Return-only** | `1` lag `log_return` | `2.0456` | `3.2369` | `51.91%` | Đã làm dừng cả trung bình lẫn phương sai |
+| **4. Full Pipeline + STL (Leak)** | Toàn bộ `32` đặc trưng (gồm 4 cột STL) | `1.9912` | `3.1632` | `54.84%` | **Bị look-ahead bias** do STL lọc hai phía `[-t, +t]` |
+| **5. Tiền xử lý chuẩn — No-leak** | **`28` đặc trưng thuần quá khứ** | **`2.0108`** | **`3.1871`** | **`51.91%`** | **Mô hình nhân quả hợp lệ cuối cùng** |
 
 #### 6.3. Phân tích phê bình về Rò rỉ dữ liệu & Hiệu quả thực chất
-1. **Vai trò quyết định của làm dừng dữ liệu:** Chuyển mục tiêu sang `log-return` giúp `RandomForestRegressor` (vốn là mô hình cây không có khả năng ngoại suy vượt ngưỡng lịch sử) giảm **97.32% MAE** (từ `75.1553` xuống `2.0141`), xử lý triệt để bài toán bùng nổ thang giá từ `0.089` lên `> 186` USD.
-2. **Audit Data Leakage qua Feature Importance:** Khi kiểm tra Top 10 đặc trưng chi phối `rf_reg` (mô hình 4), cả 4 đặc trưng từ STL toàn chuỗi đều lọt nhóm đầu (`log_trend_diff: 0.0664`, `log_detrended: 0.0608`, `log_resid: 0.0470`, `log_seasonal: 0.0429`). Do LOESS của STL dùng cửa sổ hai phía quanh thời điểm $t$, các biến này âm thầm rò rỉ thông tin tương lai $t+1$. Khi loại bỏ 4 cột này ở mô hình **No-leak** (giữ nguyên cùng bộ siêu tham số `rf_params`: `n_estimators=200, max_depth=12, min_samples_leaf=5, random_state=42` để đảm bảo so sánh có kiểm soát), `DirAcc` giảm từ `54.84%` về `51.84%` và MAE tăng từ `1.9943` lên `2.0141` — xác nhận phần lợi ảo đã bị bóc tách.
-3. **Giá trị thực chất & nhận xét phê bình:** Dù không còn rò rỉ, mô hình **No-leak (`28` đặc trưng)** vẫn đạt **MAE (`2.0141`) và RMSE (`3.1921`) thấp nhất** trong các mô hình hợp lệ và nâng **Directional Accuracy lên `51.84%`** (**+2.40 điểm phần trăm** so với Baseline Return-only `49.44%`). Khoảng cách hẹp so với mô hình Naive phản ánh đúng giả thuyết thị trường hiệu quả / Random Walk trên dữ liệu đơn biến.
+1. **Vai trò quyết định của làm dừng dữ liệu:** Chuyển mục tiêu sang `log-return` giúp `RandomForestRegressor` (vốn là mô hình cây không có khả năng ngoại suy vượt ngưỡng lịch sử) giảm **97.32% MAE** (từ `75.0354` xuống `2.0108`), xử lý triệt để bài toán bùng nổ thang giá từ `0.089` lên `> 186` USD.
+2. **Audit Data Leakage qua Feature Importance:** Khi kiểm tra Top 10 đặc trưng chi phối `rf_reg` (mô hình 4), cả 4 đặc trưng từ STL toàn chuỗi đều lọt nhóm đầu (`log_trend_diff: 0.0663`, `log_detrended: 0.0609`, `log_resid: 0.0470`, `log_seasonal: 0.0428`). Do LOESS của STL dùng cửa sổ hai phía quanh thời điểm $t$, các biến này âm thầm rò rỉ thông tin tương lai $t+1$. Khi loại bỏ 4 cột này ở mô hình **No-leak** (giữ nguyên cùng bộ siêu tham số `rf_params`: `n_estimators=200, max_depth=12, min_samples_leaf=5, random_state=42` để đảm bảo so sánh có kiểm soát), `DirAcc` giảm từ `54.84%` về `51.91%` và MAE tăng từ `1.9912` lên `2.0108` — xác nhận phần lợi ảo đã bị bóc tách.
+3. **Giá trị thực chất & nhận xét phê bình:** Dù không còn rò rỉ, mô hình **No-leak (`28` đặc trưng)** vẫn đạt **MAE (`2.0108`) và RMSE (`3.1871`) thấp nhất** trong các mô hình hợp lệ (giảm rõ rệt so với Baseline Return-only `2.0456` / `3.2369` và nhỉnh hơn Naive `2.0121` / `3.1877`), đồng thời giữ **Directional Accuracy ở mức `51.91%`** (ngang bằng Baseline Return-only dùng `log_return`). Khoảng cách hẹp so với mô hình Naive phản ánh đúng giả thuyết thị trường hiệu quả / Random Walk trên dữ liệu đơn biến.
 
 ---
 
@@ -182,7 +184,7 @@ Mô hình `VAR(df_granger).select_order(maxlags=15)` cho bậc trễ tối ưu t
 | `8` | `Log_Return` $\not\to$ `Vol_Change` | `9` | `1.2056` | `0.2863` | `False` | `False` | Không có quan hệ Granger |
 | `9` | `Close_Pos` $\not\to$ `Vol_Change` | `9` | `1.1710` | `0.3088` | `False` | `False` | Không có quan hệ Granger |
 | `10` | `Vol_Change` $\not\to$ `Close_Pos` | `9` | `0.7630` | `0.6509` | `False` | `False` | Không có quan hệ Granger |
-| `11` | `Vol_Change` $\not\to$ `Log_Return` | `9` | `0.5503` | `0.8383` | `False` | `False` | Không có quan hệ Granger |
+| `11` | `Vol_Change` $\not\to$ `Log_Return` | `9` | `0.5503` | `0.8384` | `False` | `False` | Không có quan hệ Granger |
 
 #### 7.3. Thảo luận Đồ thị có hướng & Sự đồng quy với mô hình Random Forest
 - **Node trung tâm `Volatility`:** Trên đồ thị có hướng, `Volatility` nhận cả `3` mũi tên đỏ (*Log_Return*, *Close_Pos*, *Vol_Change*), chứng tỏ biên độ biến động giá có **tính khả dự báo cao** từ các chỉ báo nội tại.
@@ -224,7 +226,7 @@ Tập dữ liệu thô gồm `38,091` dòng × `3` cột (`tweet`, `sentiment`, 
 Do phân bố độ dài lệch phải mạnh (đuôi dài lên tới `4,229` ký tự ở nhóm Bearish và `3,507` ở Bullish), kiểm định phi tham số **Mann-Whitney U** hai phía được thực hiện cho 3 cặp nhóm cảm xúc trên 3 độ đo (tổng `9` phép thử), hiệu chỉnh **Bonferroni** ($m = 3$, $\alpha = 0.05$) và đo cỡ hiệu ứng bằng **rank-biserial correlation ($r_{rb}$)**:
 
 - **Ý nghĩa thống kê vs. Ý nghĩa thực tiễn:** `8/9` cặp bác bỏ $H_0$ sau hiệu chỉnh Bonferroni; cặp duy nhất không bác bỏ là `text_length` giữa **Bearish vs Neutral** ($p_{\text{raw}} = 2.99 \times 10^{-2}$, $p_{\text{bonferroni}} = 8.97 \times 10^{-2}$, $r_{rb} = -0.0177$). Tuy nhiên, **cả `9/9` cặp đều có $\lvert r_{rb} \rvert < 0.1$** (lớn nhất chỉ đạt `0.0983` ở `word_count` giữa Bearish vs Neutral). Điều này chứng minh $p$-value cực nhỏ bị chi phối bởi cỡ mẫu lớn ($N = 38,091$), còn sự khác biệt thực tế giữa 3 nhãn về độ dài là **không đáng kể** — không thể dùng độ dài để phân biệt cảm xúc.
-- **Hiện tượng đảo dấu giữa `char_count` và `word_count`:** Nhóm **Neutral** có `char_count` nhỉnh hơn Bullish/Bearish ($r_{rb} = -0.0455$ và $-0.0749$) nhưng lại có `word_count` ít hơn ($r_{rb} = +0.0717$ và $+0.0983$). Nguyên nhân là các tweet Neutral chứa nhiều **URL dài** và **tiêu đề tin tức/báo cáo tài chính** có từ ghép dài nhưng ít từ rời rạc.
+- **Hiện tượng đảo dấu giữa `char_count` và `word_count`:** Nhóm **Neutral** có `char_count` nhỉnh hơn Bullish/Bearish ($r_{rb} = -0.0749$ và $-0.0455$) nhưng lại có `word_count` ít hơn ($r_{rb} = +0.0717$ và $+0.0983$). Nguyên nhân là các tweet Neutral chứa nhiều **URL dài** và **tiêu đề tin tức/báo cáo tài chính** có từ ghép dài nhưng ít từ rời rạc.
 
 #### 1.3. Word Cloud, Top-50 Từ khóa & Phát hiện nhiễu
 - **Từ khóa đặc trưng theo lớp:**
@@ -238,15 +240,15 @@ Do phân bố độ dài lệch phải mạnh (đuôi dài lên tới `4,229` k�
 
 | Nhóm cảm xúc | Tổng token ($N$) | Từ vựng ($V$) | TTR ($V/N$) | STTR (`1,000`-token) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Bullish** | `123,872` | `12,006` | `0.0969` | `0.6650` |
-| **Neutral** | `90,159` | `13,711` | `0.1521` | `0.7370` |
-| **Bearish** | `72,713` | `9,315` | `0.1281` | `0.6818` |
-| **Toàn bộ Corpus** | `286,744` | `22,212` | `0.0775` | `0.7110` |
+| **Bullish** | `121,552` | `11,947` | `0.0983` | `0.6624` |
+| **Neutral** | `88,860` | `13,660` | `0.1537` | `0.7360` |
+| **Bearish** | `71,234` | `9,263` | `0.1300` | `0.6799` |
+| **Toàn bộ Corpus** | `281,646` | `22,144` | `0.0786` | `0.7095` |
 
-- **Neutral có từ vựng phong phú nhất (`V = 13,711`, `STTR = 0.7370`)** dù tổng số token ít hơn Bullish khoảng `33,700` token, do tin tức tài chính bao phủ nhiều tên công ty, ngành nghề và sự kiện kinh tế hơn so với ngôn ngữ giao dịch lặp đi lặp lại (`buy`, `long`, `short`, `put`) của nhà đầu tư cá nhân.
+- **Neutral có từ vựng phong phú nhất (`V = 13,660`, `STTR = 0.7360`)** dù tổng số token ít hơn Bullish khoảng `32,700` token, do tin tức tài chính bao phủ nhiều tên công ty, ngành nghề và sự kiện kinh tế hơn so với ngôn ngữ giao dịch lặp đi lặp lại (`buy`, `long`, `short`, `put`) của nhà đầu tư cá nhân.
 - **Định luật Zipf (hồi quy OLS trên log-binned):**
-  - *Có stop words:* $N = 464,088$, $V = 22,324$, độ dốc $\alpha = 1.0252$ (xấp xỉ chuẩn Zipf $\alpha \approx 1$), $R^2 = 0.9716$, từ xuất hiện 1 lần (*hapax legomena*) chiếm `10,832` từ (`48.52%`).
-  - *Không stop words:* $N = 286,748$, $V = 22,213$, $\alpha = 0.8331$, $R^2 = 0.9324$, *hapax* `10,839` từ (`48.80%`). Việc mất các từ chức năng tần suất cực cao ở đầu phân phối làm đường log-log phẳng hơn ở vùng hạng thấp.
+  - *Có stop words:* $N = 487,596$, $V = 22,326$, độ dốc $\alpha = 1.0371$ (xấp xỉ chuẩn Zipf $\alpha \approx 1$), $R^2 = 0.9716$, từ xuất hiện 1 lần (*hapax legomena*) chiếm `10,831` từ (`48.51%`).
+  - *Không stop words:* $N = 281,646$, $V = 22,144$, $\alpha = 0.8349$, $R^2 = 0.9341$, *hapax* `10,831` từ (`48.91%`). Việc mất các từ chức năng tần suất cực cao ở đầu phân phối làm đường log-log phẳng hơn ở vùng hạng thấp.
 
 ---
 
